@@ -54,9 +54,11 @@ const ref = id => {
   return `<a class="source-ref" href="${s[5]}" target="_blank" rel="noopener noreferrer">${esc(s[1])} · ${esc(s[2])}</a>`;
 };
 const routeParts=location.hash.slice(1).split('?');
-let currentView = ['home','timeline','checklist','growth','records','vaccines','sources','family','allmonths'].includes(routeParts[0]) ? routeParts[0] : document.body.dataset.review==='all'?'allmonths':'home';
+let currentView = ['home','timeline','checklist','growth','records','vaccines','tips','sources','family','allmonths'].includes(routeParts[0]) ? routeParts[0] : document.body.dataset.review==='all'?'allmonths':'home';
 const initialMonth=new URLSearchParams(routeParts[1]||'').get('month');
 let selectedStage = initialMonth!==null&&Number.isInteger(Number(initialMonth))&&Number(initialMonth)>=0&&Number(initialMonth)<84?Number(initialMonth):Math.min(childAge.whole,83);
+let tipCategory = '推荐';
+let tipQuery = '';
 const navigation = [['home','home','今天'],['timeline','sprout','成长'],['checklist','list','清单'],['records','chart','记录'],['family','user','我的']];
 
 function chart(big = false) {
@@ -149,7 +151,29 @@ function conciseHome() {
     <section class="card visual-card"><div class="card-heading"><div><h2>家宝的成长册</h2><p>真实记录保存在这台设备</p></div><button class="text-btn" data-view="growth">查看全部</button></div><div class="story-row"><div class="story-art">${recordArt()}</div><div><h3>${latest?'最近一次成长记录':'还没有测量记录'}</h3><p>${latest?`${latest.date} · ${latest.weight.toFixed(1)} kg · ${latest.height.toFixed(1)} cm`:'添加体重和身长/身高，自动计算WHO百分位。'}</p><button class="text-btn" data-record="测量">${latest?'记录新的测量':'现在记录'}</button></div></div></section>
     <section class="card"><div class="card-heading"><h2>最近安排</h2><span class="pill">${esc(m.label)}</span></div><ul class="short-list"><li><b>疫苗</b><span>${esc(vaccine)}</span></li><li><b>儿保</b><span>${esc(m.check.split('；')[0])}</span></li><li><b>家里</b><span>${esc(m.care.split('；')[0])}</span></li></ul><button class="btn full secondary" data-view="timeline">查看完整本月计划</button></section>
   </div>
+  <section class="tips-preview"><div class="card-heading"><div><h3>这个月的小妙招</h3><p>奶量、辅食、夜醒、长牙和生病，短句先看重点。</p></div><button class="text-btn" data-view="tips">更多妙招</button></div><div class="tip-preview-grid">${homeTips().map(tip=>`<button class="tip-preview-card" data-tip="${tip.id}"><span>${icon(tip.icon)}</span><b>${esc(tip.title)}</b><small>${esc(tip.summary)}</small></button>`).join('')}</div></section>
   <section class="journal-band"><span class="icon">${icon('heart')}</span><div><h3>今天的小瞬间</h3><p>第一次尝试、一次拥抱、一个新词，都值得记下来。</p></div><button class="btn secondary" data-record="成长">写一条</button></section>`;
+}
+function homeTips() {
+  return JIABAO_TIPS.filter(tip=>childAge.whole>=tip.min&&childAge.whole<=tip.max).slice(0,3);
+}
+function tipCard(tip) {
+  return `<details class="tip-card"><summary><span class="tip-icon">${icon(tip.icon)}</span><span><b>${esc(tip.title)}</b><small>${esc(tip.summary)}</small></span><em>${esc(tip.category)}</em></summary><div class="tip-body">${tip.details.map(text=>`<p>${esc(text)}</p>`).join('')}<div class="inline-sources">${tip.sources.map(id=>ref(id)).join(' · ')}</div><button class="btn secondary" data-add-task="${esc(tip.action)}" data-task-due="">+ ${esc(tip.action)}</button></div></details>`;
+}
+function tasksPanel() {
+  const tasks=JIABAO.load().tasks;
+  if(!tasks.length)return '<p class="empty-text">把上面感兴趣的建议加入待办，就会出现在这里。</p>';
+  return `<div class="task-list">${tasks.slice().reverse().map(task=>`<label class="task-check ${task.done?'done':''}"><input type="checkbox" data-toggle-task="${task.id}" ${task.done?'checked':''}><span>${esc(task.title)}</span><small>${task.done?'已完成':'待完成'}</small></label>`).join('')}</div>`;
+}
+function tipsView() {
+  const categories=['推荐','喂养','睡眠','牙齿','健康','安全','互动'];
+  const relevant=JIABAO_TIPS.filter(tip=>{
+    const inAge=childAge.whole>=tip.min&&childAge.whole<=tip.max;
+    const inCategory=tipCategory==='推荐'?inAge:tip.category===tipCategory;
+    const inQuery=!tipQuery||`${tip.title}${tip.summary}${tip.details.join('')}`.includes(tipQuery);
+    return inCategory&&inQuery;
+  });
+  return `${heading('育儿小妙招', '先看一句重点，点开再看怎么做', '<button class="btn secondary" data-view="timeline">回本月计划</button>')}<section class="tips-hero"><div><span class="eyebrow">家宝目前 · ${childAge.label}</span><h2>吃、睡、长牙、生病，都整理成好用的小卡片</h2><p>先给可以马上做的建议；涉及药物、就医和个体情况时，以专业意见为准。</p></div>${ageIllustration(childAge.whole)}</section><div class="tip-tools"><div class="month-picker">${categories.map(category=>`<button class="age-btn ${tipCategory===category?'selected':''}" data-tip-category="${category}">${category}</button>`).join('')}</div><label class="tip-search"><span>搜索</span><input id="tip-search" type="search" value="${esc(tipQuery)}" placeholder="例如：奶量、夜醒、出牙、发热"></label></div><div class="tips-layout"><section class="tip-list">${relevant.length?relevant.map(tipCard).join(''):'<div class="card empty-text">没有找到相关内容，换个关键词试试。</div>'}</section><aside class="card task-panel"><div class="card-heading"><h2>我的待办</h2><span class="pill">${JIABAO.load().tasks.filter(t=>!t.done).length} 项</span></div>${tasksPanel()}</aside></div>`;
 }
 function movementFocus(age) {
   if(age<2)return '抬头与头颈控制';
@@ -372,9 +396,9 @@ function render() {
 }
 
 function renderV2() {
-  const labels={home:'今天',timeline:'每月重点',checklist:'准备清单',growth:'成长曲线',records:'记录',vaccines:'疫苗计划',sources:'资料来源',family:'宝宝档案'};
-  const views={home:conciseHome,timeline,checklist:checklistLive,growth:growthLive,records:recordsView,vaccines:vaccineView,sources:sourceView,family:familyLive,allmonths:fullReview};
-  document.getElementById('app').innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark logo-frame"><img src="assets/jiabao-logo.jpg" alt="家宝成长计划标识"></span>家宝成长计划</a><div class="brand-sub">陪伴每一段成长</div><p class="nav-caption">成长计划</p>${navigation.map(([key,img,label])=>`<button class="nav-item ${currentView===key?'active':''}" data-view="${key}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}<p class="nav-caption">更多</p><button class="nav-item ${currentView==='vaccines'?'active':''}" data-view="vaccines">${icon('vaccine')}疫苗计划</button><button class="nav-item ${currentView==='growth'?'active':''}" data-view="growth">${icon('chart')}生长百分位</button><button class="nav-item ${currentView==='sources'?'active':''}" data-view="sources">${icon('book')}资料来源</button><div class="sidebar-bottom"><a href="#family">${JIABAO.PROFILE.name} · 男宝宝</a><a href="#family">${childAge.label}</a></div></aside><div class="main-shell"><header class="topbar"><span class="crumb">家宝成长计划 <span aria-hidden="true">/</span> ${labels[currentView]}</span><div class="top-actions"><span class="pill">${JIABAO.PROFILE.name} · ${childAge.label}</span><button class="avatar" data-view="family" aria-label="打开宝宝档案">家</button></div></header><main class="content">${views[currentView]()}<footer class="bottom-note">家宝成长计划 · ${JIABAO.PROFILE.name}的成长记录<br>记录与清单保存在当前浏览器。健康内容参考所附来源，具体诊疗以医生意见为准。<button class="text-btn" data-view="sources">查看资料来源</button></footer></main></div></div><nav class="mobile-nav" aria-label="主要导航">${navigation.map(([key,img,label])=>`<button data-view="${key}" class="${currentView===key?'active':''}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}</nav><dialog id="detail-dialog" class="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close-btn" aria-label="关闭" id="close-dialog">×</button></div><div id="dialog-body" class="dialog-body"></div></dialog><div id="toast" class="toast" role="status" hidden></div>`;
+  const labels={home:'今天',timeline:'每月重点',checklist:'准备清单',growth:'成长曲线',records:'记录',vaccines:'疫苗计划',tips:'育儿小妙招',sources:'资料来源',family:'宝宝档案'};
+  const views={home:conciseHome,timeline,checklist:checklistLive,growth:growthLive,records:recordsView,vaccines:vaccineView,tips:tipsView,sources:sourceView,family:familyLive,allmonths:fullReview};
+  document.getElementById('app').innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark logo-frame"><img src="assets/jiabao-logo.jpg" alt="家宝成长计划标识"></span>家宝成长计划</a><div class="brand-sub">陪伴每一段成长</div><p class="nav-caption">成长计划</p>${navigation.map(([key,img,label])=>`<button class="nav-item ${currentView===key?'active':''}" data-view="${key}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}<p class="nav-caption">更多</p><button class="nav-item ${currentView==='vaccines'?'active':''}" data-view="vaccines">${icon('vaccine')}疫苗计划</button><button class="nav-item ${currentView==='tips'?'active':''}" data-view="tips">${icon('spoon')}育儿小妙招</button><button class="nav-item ${currentView==='growth'?'active':''}" data-view="growth">${icon('chart')}生长百分位</button><button class="nav-item ${currentView==='sources'?'active':''}" data-view="sources">${icon('book')}资料来源</button><div class="sidebar-bottom"><a href="#family">${JIABAO.PROFILE.name} · 男宝宝</a><a href="#family">${childAge.label}</a></div></aside><div class="main-shell"><header class="topbar"><span class="crumb">家宝成长计划 <span aria-hidden="true">/</span> ${labels[currentView]}</span><div class="top-actions"><span class="pill">${JIABAO.PROFILE.name} · ${childAge.label}</span><button class="avatar" data-view="family" aria-label="打开宝宝档案">家</button></div></header><main class="content">${views[currentView]()}<footer class="bottom-note">家宝成长计划 · ${JIABAO.PROFILE.name}的成长记录<br>记录与清单保存在当前浏览器。健康内容参考所附来源，具体诊疗以医生意见为准。<button class="text-btn" data-view="sources">查看资料来源</button></footer></main></div></div><nav class="mobile-nav" aria-label="主要导航">${navigation.map(([key,img,label])=>`<button data-view="${key}" class="${currentView===key?'active':''}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}</nav><dialog id="detail-dialog" class="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close-btn" aria-label="关闭" id="close-dialog">×</button></div><div id="dialog-body" class="dialog-body"></div></dialog><div id="toast" class="toast" role="status" hidden></div>`;
 }
 
 function openDialog(title, body) {
@@ -448,6 +472,9 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('button');if(!target)return;
   if(target.id==='close-dialog'){document.getElementById('detail-dialog').close();return;}
   if(target.dataset.view){currentView=target.dataset.view;history.replaceState(null,'','#'+currentView+(currentView==='timeline'?'?month='+selectedStage:''));render();window.scrollTo(0,0);return;}
+  if(target.dataset.tip){const tip=JIABAO_TIPS.find(item=>item.id===target.dataset.tip);if(tip)openDialog(tip.title,`<p class="tip-dialog-summary">${esc(tip.summary)}</p>${tip.details.map(text=>`<p>${esc(text)}</p>`).join('')}<div class="inline-sources">${tip.sources.map(id=>ref(id)).join(' · ')}</div><button class="btn full" data-add-task="${esc(tip.action)}">+ ${esc(tip.action)}</button>`);return;}
+  if(target.dataset.tipCategory){tipCategory=target.dataset.tipCategory;render();return;}
+  if(target.dataset.addTask){JIABAO.addTask(target.dataset.addTask,target.dataset.taskDue||'');target.closest('dialog')?.close();render();toast('已加入待办');return;}
   if(target.dataset.detail){detail(Number(target.dataset.detail));return;}
   if(target.dataset.content){const content=contents[target.dataset.content];openDialog(content[0],content[1]);return;}
   if(target.dataset.selectStage){selectedStage=Number(target.dataset.selectStage);history.replaceState(null,'','#timeline?month='+selectedStage);render();return;}
@@ -469,8 +496,12 @@ document.addEventListener('change',event=>{
   if(target.id==='style-select'){location.href=target.value+'.html#'+currentView;return;}
   if(target.dataset.check!==undefined){const key=Number(target.dataset.check);target.checked?checked.add(key):checked.delete(key);target.closest('.check-row').classList.toggle('checked',target.checked);document.getElementById('check-count').textContent=checked.size+' / '+checklistItems.length+' 已准备';document.getElementById('check-fill').style.width=checked.size/checklistItems.length*100+'%';}
   if(target.dataset.liveCheck){JIABAO.toggleCheck(target.dataset.liveCheck);render();return;}
+  if(target.dataset.toggleTask){JIABAO.toggleTask(target.dataset.toggleTask);render();return;}
   if(target.dataset.vaccineStatus){const saved=vaccineStatus(target.dataset.vaccineStatus);JIABAO.setVaccination(target.dataset.vaccineStatus,target.value,saved.date);toast('接种状态已保存');return;}
   if(target.dataset.vaccineDate){const saved=vaccineStatus(target.dataset.vaccineDate);JIABAO.setVaccination(target.dataset.vaccineDate,saved.status,target.value);toast('日期已保存');return;}
+});
+document.addEventListener('input',event=>{
+  if(event.target.id==='tip-search'){tipQuery=event.target.value.trim();render();const input=document.getElementById('tip-search');input?.focus();input?.setSelectionRange(tipQuery.length,tipQuery.length);}
 });
 window.addEventListener('who-ready',()=>{if(currentView==='growth')render();});
 render();

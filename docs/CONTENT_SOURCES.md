@@ -83,6 +83,10 @@ N1/N3/E1 返回 HTTP 412，CDC D1/D2/D3/S1 与 HRSA T2 返回 HTTP 403，当前�
 | V6 | [中国疾控：水痘疫苗常见问题](https://www.chinacdc.cn/jkyj/mygh02/ymkyfjb/sd/202606/t20260622_1837288.html) | 水痘疫苗12月龄起可选、推荐2剂，地方免费策略不同 |
 | V7 | [辉瑞中国医学信息：13价肺炎球菌结合疫苗补种指南](https://www.pfizermedicalinformation.cn/srd/download-document/a0r68000002eP0aAAE) | PCV13示例产品基础程序与12～15月龄加强；其他产品须核对说明书 |
 | V8 | [中国疾控：预防接种服务中的非免疫规划疫苗](https://www.chinacdc.cn/jkyj/mygh02/yfjzfw/jzfw/202606/t20260617_1836820.html) | 水痘、Hib、肺炎球菌、轮状病毒和流感等常见非免疫规划疫苗资料 |
+| H6 | [NHS：婴儿配方奶使用](https://www.nhs.uk/best-start-in-life/baby/feeding-your-baby/bottle-feeding/how-to-make-up-a-feed/how-to-use-formula/) | 1岁前奶类与配方冲调基础 |
+| H7 | [NHS：10～12月龄喂养](https://www.nhs.uk/best-start-in-life/baby/weaning/what-to-feed-your-baby/10-to-12-months/) | 食物质地、用杯和约400ml/天配方奶参考 |
+| H8 | [HealthyChildren：夜间睡眠](https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Sleeping-Through-the-Night.aspx) | 婴儿夜醒与睡眠发展参考 |
+| H9 | [NHS：5岁以下儿童紧急就医提示](https://www.nhs.uk/baby/health/when-to-get-urgent-medical-help-for-babies-and-children-under-5/) | 呼吸困难、精神状态等急症提示 |
 
 国家免疫规划V3本轮进一步读取各疫苗使用说明与早产条款；WHO直接下载受403限制，数值由检索工具读取官方简表，未声称本地下载成功。所有中位数都不是合格线，尚未实现个体精确年龄百分位计算。
 

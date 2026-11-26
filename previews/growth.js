@@ -20,10 +20,11 @@
         measurements: Array.isArray(saved.measurements) ? saved.measurements : [],
         records: Array.isArray(saved.records) ? saved.records : [],
         vaccinations: Array.isArray(saved.vaccinations) ? saved.vaccinations : [],
+        tasks: Array.isArray(saved.tasks) ? saved.tasks : [],
         checks: Array.isArray(saved.checks) ? saved.checks : [],
       };
     } catch (_) {
-      return { profile: { ...PROFILE }, measurements: [], records: [], vaccinations: [], checks: [] };
+      return { profile: { ...PROFILE }, measurements: [], records: [], vaccinations: [], tasks: [], checks: [] };
     }
   }
   function save(state) {
@@ -78,6 +79,20 @@
       : [...state.vaccinations, next];
     save(state);
     return next;
+  }
+  function addTask(title, dueDate = '') {
+    const state = load();
+    if (!state.tasks.some(item => item.title === title && !item.done)) {
+      state.tasks.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), title, dueDate, done: false });
+      save(state);
+    }
+    return load().tasks;
+  }
+  function toggleTask(id) {
+    const state = load();
+    state.tasks = state.tasks.map(item => item.id === id ? { ...item, done: !item.done } : item);
+    save(state);
+    return state.tasks;
   }
   function toggleCheck(id) {
     const state = load();
@@ -153,5 +168,5 @@
     if (L === 0) return M * Math.exp(S * z);
     return M * ((1 + L * S * z) ** (1 / L));
   }
-  root.JIABAO = { PROFILE, load, save, addMeasurement, addRecord, removeRecord, setVaccination, toggleCheck, exportData, ageOn, formatAge, measure, percentileAt, ready };
+  root.JIABAO = { PROFILE, load, save, addMeasurement, addRecord, removeRecord, setVaccination, addTask, toggleTask, toggleCheck, exportData, ageOn, formatAge, measure, percentileAt, ready };
 })(window);
