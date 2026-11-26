@@ -10,11 +10,11 @@ const themes = {
 const sources = [
   ['V1','国家疾控局、国家卫健委','国家免疫规划疫苗儿童免疫程序及说明通知','2026 年版 · 通知 2026-06-17，发布 2026-07-03','已读取通知正文','https://www.ndcpa.gov.cn/jbkzzx/c100014/common/content/content_2073005020766703616.html'],
   ['V2','国家疾控局','2026 年免疫程序解读问答','2026 年版','已读取解读正文','https://www.ndcpa.gov.cn/jbkzzx/c100013/common/content/content_2073002930292035584.html'],
-  ['V3','国家疾控局、国家卫健委','2026 年免疫程序正式附件','2026 年 6 月 · PDF 21 页','已提取程序表与一般原则；特殊情况待逐条核验','https://www.ndcpa.gov.cn/jbkzzx/c100014/2073005020766703616/BXZA3kH5.pdf'],
+  ['V3','国家疾控局、国家卫健委','2026 年免疫程序正式附件','2026 年 6 月 · PDF 21 页','已读取程序与疫苗使用说明、早产段落；未实现自动个体补种','https://www.ndcpa.gov.cn/jbkzzx/c100014/2073005020766703616/BXZA3kH5.pdf'],
   ['N1','国家卫健委','婴幼儿营养喂养评估服务指南（试行）','2025 年发布','HTTP 412，正文待核验','https://www.nhc.gov.cn/fys/c100078/202502/19903ff647694f3a85ed6fe332380b34.shtml'],
   ['N2','国家卫健委','婴幼儿辅食添加营养指南','WS/T 678—2020 · PDF 8 页','已提取正文并核对起始月龄与分龄频次','https://www.nhc.gov.cn/fzs/c100048/202005/69a4ae35ff314ebbb34d281196a6dc87/files/1733125339160_47351.pdf'],
   ['N3','国家卫健委','托育机构婴幼儿喂养与营养指南','2021 年版 · 公开页 2022 年','HTTP 412，正文待核验','https://www.nhc.gov.cn/wjw/c100175/202201/898446ec1cea49358b6fdf3ab8d2260e.shtml'],
-  ['G1','世界卫生组织 WHO','Child Growth Standards','WHO 2006 · 0～60 完成月龄','已读取标准入口；原始数值与计算待实现','https://www.who.int/tools/child-growth-standards/'],
+  ['G1','世界卫生组织 WHO','Child Growth Standards','WHO 2006 · 0～60 完成月龄','入口与逐月中位数已读取；个体百分位计算尚未实现','https://www.who.int/tools/child-growth-standards/'],
   ['G2','世界卫生组织 WHO','Growth reference data for 5–19 years','WHO 2007 · 61～228 月龄','已读取适用区间说明','https://www.who.int/toolkits/growth-reference-data-for-5to19-years'],
   ['G3','世界卫生组织 WHO','Child growth standards 问答','2025-02-12','已读取正文','https://www.who.int/news-room/questions-and-answers/item/child-growth-standards'],
   ['D1','美国 CDC','Developmental Milestones','2～60 月龄指定节点，版本待正文核验','HTTP 403，正文待核验','https://www.cdc.gov/act-early/milestones/index.html'],
@@ -26,6 +26,8 @@ const sources = [
   ['E1','国家卫健委','0～6 岁儿童眼保健及视力检查服务规范（试行）','2021 年 6 月','HTTP 412，正文待核验','https://www.nhc.gov.cn/fys/c100078/202106/eab0d16758a545bb88c2dc84734ae6ee.shtml'],
   ['E2','教育部、国家卫健委、国家疾控局','科学保护儿童远视储备量通知','2025 年 10 月发文，11 月公开','已读取正文','https://www.moe.gov.cn/srcsite/A17/moe_943/s3285/202511/t20251107_1419599.html']
 ];
+const guide = window.JIABAO_GUIDE;
+if (guide) sources.push(...guide.extraSources);
 const iconPaths = {
   home:'<path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/>',
   sprout:'<path d="M12 21v-9M12 14C4 14 3 7 3 4c6 0 9 3 9 10ZM12 11c0-6 4-8 9-8 0 6-3 9-9 9"/>',
@@ -51,8 +53,10 @@ const ref = id => {
   const s = sources.find(item => item[0] === id);
   return `<a class="source-ref" href="${s[5]}" target="_blank" rel="noopener noreferrer">${esc(s[1])} · ${esc(s[2])}</a>`;
 };
-let currentView = ['home','timeline','checklist','growth','sources','family'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'home';
-let selectedStage = 6;
+const routeParts=location.hash.slice(1).split('?');
+let currentView = ['home','timeline','checklist','growth','sources','family','allmonths'].includes(routeParts[0]) ? routeParts[0] : document.body.dataset.review==='all'?'allmonths':'home';
+const initialMonth=new URLSearchParams(routeParts[1]||'').get('month');
+let selectedStage = initialMonth!==null&&Number.isInteger(Number(initialMonth))&&Number(initialMonth)>=0&&Number(initialMonth)<84?Number(initialMonth):6;
 const checked = new Set([0,2]);
 const navigation = [['home','home','今天'],['timeline','sprout','成长'],['checklist','list','清单'],['growth','chart','记录'],['family','user','我的']];
 
@@ -67,7 +71,7 @@ function chart(big = false) {
 }
 
 function heading(title, description, action = '') {
-  return `<div class="page-heading"><div><p class="eyebrow">${themes[theme].label} · 静态设计样稿</p><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
+  return `<div class="page-heading"><div><p class="eyebrow">${themes[theme].label} · ${['timeline','allmonths'].includes(currentView)?'逐月内容评审稿':'设计预览'}</p><h1>${title}</h1><p>${description}</p></div>${action}</div>`;
 }
 
 function home() {
@@ -102,7 +106,33 @@ const stages = [
   [72,'6～7 岁 · 入学','第一次背上书包','接送安全、学校适应、求助与恒牙护理。','72～83 月龄']
 ];
 function timeline() {
-  return `${heading('成长有自己的节奏', '从待产到入学，既能看现在，也能提前准备。')}<p class="section-intro">样稿选取几个阶段展示布局。正式设计包含 0～83 月龄的 84 个独立入口；观察窗口与检查节点按来源展示。</p><div class="age-strip">${stages.map(s=>`<button class="age-btn ${selectedStage===s[0]?'selected':''}" data-select-stage="${s[0]}">${s[1]}</button>`).join('')}</div><div class="stage-grid">${stages.map(s=>`<button class="stage-card ${selectedStage===s[0]?'current':''}" data-detail="${s[0]}"><span class="stage-number">${s[1]}${s[0]===6?' · 家宝当前示例月龄':''}</span><h2>${s[2]}</h2><p>${s[3]}</p><small>${s[4]} · 点开看本阶段</small></button>`).join('')}</div>`;
+  const group = selectedStage<12?0:Math.floor(selectedStage/12)*12;
+  return `${heading('每个月，都有具体的成长计划', '待产至7岁 · 完整逐月内容评审稿', '<a class="btn secondary" href="content-review.html">完整内容评审</a>')}<p class="section-intro">选择年份和月份，直接查看疫苗、体检、喂养、生长、牙齿、照护与亲子活动。当前覆盖0～83月龄；资料中的年龄节点与家庭活动建议分别说明。宝宝档案仍为虚构示例。</p><div class="age-strip">${[0,12,24,36,48,60,72].map(n=>`<button class="age-btn ${group===n?'selected':''}" data-select-stage="${n}">${n===0?'出生～1岁':n/12+'～'+(n/12+1)+'岁'}</button>`).join('')}</div><div class="month-picker" aria-label="逐月选择">${guide.months.filter(m=>m.age>=group&&m.age<group+12).map(m=>`<button class="age-btn ${selectedStage===m.age?'selected':''}" data-select-stage="${m.age}">${m.age===0?'出生':m.age+'月'}${m.age===6?' · 当前':''}</button>`).join('')}</div>${monthArticle(guide.months[selectedStage])}`;
+}
+
+function monthBlock(id,title,text,sourceIds=[],extra='') {
+  return `<section class="month-section" id="${id}"><h3>${title}</h3><p>${esc(text)}</p>${extra}${sourceIds.length?`<div class="inline-sources">依据：${sourceIds.map(key=>ref(key)).join(' · ')}</div>`:''}</section>`;
+}
+function monthArticle(m, full=false) {
+  const g=m.growth;
+  const table=`<div class="table-scroll"><table class="data-table"><thead><tr><th>参考</th><th>${g.posture}中位数</th><th>体重中位数</th></tr></thead><tbody><tr><td>女孩</td><td>${g.girl.height.toFixed(1)} cm</td><td>${g.girl.weight.toFixed(1)} kg</td></tr><tr><td>男孩</td><td>${g.boy.height.toFixed(1)} cm</td><td>${g.boy.weight.toFixed(1)} kg</td></tr></tbody></table></div>`;
+  return `<article class="card month-article"><header class="month-head"><span class="eyebrow">${esc(m.label)} · ${m.age}月龄${m.age===6?' · 家宝当前示例':''}</span><h2>${esc(m.title)}</h2><p>内容评审稿 · 不以家庭活动主题作为发育必须达标时间</p></header><div class="month-contents">${['疫苗','儿保','喂养','生长','发育','牙齿','睡眠','安全','准备','活动','关注'].map((title,i)=>`<a href="#month-${m.age}-${i}">${title}</a>`).join('')}</div>
+  ${monthBlock('month-'+m.age+'-0','本月打什么疫苗',m.vaccination,m.citations.vaccination,`<p class="upcoming">${esc(m.upcoming)}</p><details class="optional-details"${full?' open':''}><summary>非免疫规划、流感与接种核对</summary><p>${esc(m.optional)}</p><div class="inline-sources">${m.citations.optional.map(key=>ref(key)).join(' · ')}</div><p>携带真实产品与接种日期，接种前说明健康状态、既往严重反应和近期治疗；到龄不是逾期，遗漏记录也不是未接种。早产宝宝通常按实际年龄接种，乙肝和卡介苗特殊情况由门诊评估。接种后遵循门诊留观与处理建议，严重反应立即求助。</p></details>`)}
+  ${monthBlock('month-'+m.age+'-1','本月体检与儿保',m.check,m.citations.check)}
+  ${monthBlock('month-'+m.age+'-2','怎么吃：本月具体行动',m.feeding,m.citations.feeding)}
+  ${monthBlock('month-'+m.age+'-3','身长/身高与体重参考',g.standard+' · '+g.note,g.sources,table)}
+  ${monthBlock('month-'+m.age+'-4','发育与交流：可以观察什么',m.development,m.citations.development,'<p class="editorial-note">此月行动为原创家庭安排，依据来源中的回应性照护/生活准备原则。具体医学评估使用适用年龄节点，未逐月编造达标指标。</p>')}
+  ${monthBlock('month-'+m.age+'-5','长牙与口腔清洁',m.teeth,m.citations.teeth)}
+  ${monthBlock('month-'+m.age+'-6','睡眠与休息',m.sleep,m.citations.sleep)}
+  ${monthBlock('month-'+m.age+'-7','照护与安全：家里要调整什么',m.care)}
+  ${monthBlock('month-'+m.age+'-8','本月准备清单',m.preparation)}
+  ${monthBlock('month-'+m.age+'-9','一起玩：本月亲子活动',m.activity,[],'<p class="editorial-note">原创活动建议：按能力与兴趣调整，可跳过，不是训练任务。</p>')}
+  ${monthBlock('month-'+m.age+'-10','哪些变化需要关注',m.concern,m.citations.urgent,`<details class="urgent-details"${full?' open':''}><summary>本年龄的就医与紧急提示</summary><p>${esc(m.urgent)}</p></details>`)}
+  <footer class="month-footer">${guide.version} · 内容待家庭review及专业复核。照护、安全和用品段落为原创整理，关键医学结论按所列来源核验；未采集到小红书笔记正文，不标作其笔记引用。</footer></article>`;
+}
+function fullReview() {
+  const preparation=[...guide.prenatal,...guide.neonatal].map(item=>`<details class="review-month"><summary>${esc(item.label)} · ${esc(item.title)}</summary><div class="card"><ul>${item.items.map(text=>`<li>${esc(text)}</li>`).join('')}</ul><div class="inline-sources">${['V3','D4','H5'].map(id=>ref(id)).join(' · ')}</div></div></details>`).join('');
+  return `${heading('家宝成长计划 · 完整内容评审稿', '待产、新生儿周段、0～83月龄与满7岁过渡 · 2026-11-26', '<button class="btn secondary" data-expand-all="true">展开全部内容</button>')}<section class="card review-intro"><h2>怎么 review</h2><p>逐月展开阅读，建议反馈“月龄 + 内容块 + 想改的地方”。每个月都已写入疫苗、儿保、喂养、生长、发育、牙齿、睡眠、安全、准备、活动和需要关注的变化。医疗适用条件保留在正文，家庭建议可以按你的习惯调整。</p><p>国家免疫规划采用2026年版；流感采用2026—2027指南。WHO整月龄中位数已读取，个人曲线计算尚未实现。小红书检索要求登录，未取得笔记正文，来源记录如实保留。</p><button class="text-btn" data-view="sources">查看所有原始来源</button></section><h2 class="review-group">待产与新生儿细分</h2>${preparation}<h2 class="review-group">逐月正文 · 84个月</h2><div class="review-jump">${[0,12,24,36,48,60,72].map(n=>`<a class="age-btn" href="#review-${n}">${n===0?'出生～1岁':n/12+'～'+(n/12+1)+'岁'}</a>`).join('')}</div>${guide.months.map(m=>`<details class="review-month" id="review-${m.age}" ${m.age===6?'open':''}><summary><strong>${esc(m.label)}</strong> · ${esc(m.title)}<span>${m.vaccination.startsWith('本月没有')?'无新增规划节点':'有规划疫苗节点'}</span></summary>${monthArticle(m,true)}</details>`).join('')}<section class="card" style="margin-top:24px"><h2>满7岁与后续过渡</h2><p>保留过去全部记录；入学按所在地区与实际日期安排。生长参考：女孩身高中位数120.8 cm、体重22.4 kg，男孩121.7 cm、22.9 kg（WHO2007，满84月龄）；不是达标线。接续已安排的眼科、牙科、补种和学校适应支持。</p>${['G10','G11','G12','G13','P1'].map(id=>ref(id)).join('<br>')}</section>`;
 }
 
 const checklistItems = [
@@ -131,9 +161,10 @@ function family() {
 }
 
 function render() {
-  const labels={home:'今天',timeline:'成长',checklist:'清单',growth:'记录',sources:'资料来源',family:'我的'};
-  const views={home,timeline,checklist,growth,sources:sourceView,family};
+  const labels={home:'今天',timeline:'成长',checklist:'清单',growth:'记录',sources:'资料来源',family:'我的',allmonths:'完整内容评审'};
+  const views={home,timeline,checklist,growth,sources:sourceView,family,allmonths:fullReview};
   document.getElementById('app').innerHTML = `<div class="shell"><aside class="sidebar"><a class="brand" href="index.html"><span class="brand-mark">家</span>家宝成长计划</a><div class="brand-sub">陪伴每一段成长</div><p class="nav-caption">家庭成长手册</p>${navigation.map(([key,img,label])=>`<button class="nav-item ${currentView===key?'active':''}" data-view="${key}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}<p class="nav-caption">资料与设计</p><button class="nav-item ${currentView==='sources'?'active':''}" data-view="sources">${icon('book')}资料来源</button><div class="sidebar-bottom"><a href="index.html">比较三种页面风格</a><a href="${theme}.html#sources">设计样稿 · 虚构数据</a></div></aside><div class="main-shell"><header class="topbar"><span class="crumb">家宝成长计划 <span aria-hidden="true"> / </span> ${labels[currentView]}</span><div class="top-actions"><span class="pill">设计评审</span><select class="style-select" aria-label="选择 UI 风格" id="style-select">${Object.entries(themes).map(([key,t])=>`<option value="${key}" ${theme===key?'selected':''}>${t.label}</option>`).join('')}</select><span class="profile"><span class="avatar">家</span>家宝的家人</span></div></header><main class="content">${views[currentView]()}<footer class="bottom-note">家宝成长计划 · ${themes[theme].label} · 静态 UI 模型<br>宝宝资料、测量和家庭安排均为虚构示例；曲线仅展示版式。<button class="text-btn" data-view="sources">查看来源、版本与核验状态</button></footer></main></div></div><nav class="mobile-nav" aria-label="主要导航">${navigation.map(([key,img,label])=>`<button data-view="${key}" class="${currentView===key?'active':''}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}</nav><dialog id="detail-dialog" class="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close-btn" aria-label="关闭" id="close-dialog">×</button></div><div id="dialog-body" class="dialog-body"></div></dialog><div id="toast" class="toast" role="status" hidden></div>`;
+  if(['timeline','allmonths'].includes(currentView))document.querySelector('.content>footer').innerHTML=`家宝成长计划 · 逐月内容评审稿 · ${guide.version}<br>WHO整月龄参考与家庭示例记录分别呈现；具体疫苗产品、地方服务及医学专业复核仍需后续完善。<button class="text-btn" data-view="sources">查看原始资料、版本与取得状态</button>`;
 }
 
 function openDialog(title, body) {
@@ -149,6 +180,7 @@ const contents = {
   teeth:['牙齿与口腔，也慢慢记录','<h3>第一页准备展示什么</h3><p>第一颗牙的日期、乳牙示意图、口腔清洁与牙科检查。时间窗口和家宝实际记录分开呈现，不按月自动填满牙齿。</p><h3>入学前后的新阶段</h3><p>增加换牙、第一恒磨牙和日常护理专题。具体口腔用量、检查频次和治疗建议需核验对应来源。</p>'+ref('T1')+'<p class="bottom-note">候选资料入口已保留，具体口腔正文待复核。</p>']
 };
 function detail(age) {
+  if(guide){selectedStage=age;currentView='timeline';history.replaceState(null,'','#timeline?month='+age);render();window.scrollTo(0,0);return;}
   const stage=stages.find(s=>s[0]===age) || stages[1];
   const ageSpecific=age===6?`<h3>吃与睡</h3><p>继续奶类喂养，结合健康状况与能力了解辅食。睡眠与安抚按家庭实际情况记录。</p><h3>观察与记录</h3><p>互动、手部探索与清醒活动；身长体重保留测量日期与方法。没有观察到不直接写成发育问题。</p><h3>接种与儿童保健</h3><p>结合接种历史与门诊安排核对本月节点。预约日期优先于自动参考日期。</p>${ref('N2')}<br>${ref('V3')}`:
     age>=36?`<h3>生活与情绪</h3><p>整理物品、表达需要、同伴相处与向可靠成人求助。活动与生活习惯比统一的识字任务更重要。</p><h3>准备与检查</h3><p>当地园校材料、作息、接送安全、视力与口腔安排。入园入学日期由家庭与当地要求确定。</p>${ref('E2')}<br>${ref('V3')}`:
@@ -163,12 +195,15 @@ function toast(text) {
 }
 
 document.addEventListener('click',event=>{
+  const sectionLink=event.target.closest('.month-contents a');
+  if(sectionLink){event.preventDefault();document.getElementById(sectionLink.getAttribute('href').slice(1)).scrollIntoView({block:'start'});return;}
   const target=event.target.closest('button');if(!target)return;
   if(target.id==='close-dialog'){document.getElementById('detail-dialog').close();return;}
-  if(target.dataset.view){currentView=target.dataset.view;history.replaceState(null,'','#'+currentView);render();window.scrollTo(0,0);return;}
+  if(target.dataset.view){currentView=target.dataset.view;history.replaceState(null,'','#'+currentView+(currentView==='timeline'?'?month='+selectedStage:''));render();window.scrollTo(0,0);return;}
   if(target.dataset.detail){detail(Number(target.dataset.detail));return;}
   if(target.dataset.content){const content=contents[target.dataset.content];openDialog(content[0],content[1]);return;}
-  if(target.dataset.selectStage){selectedStage=Number(target.dataset.selectStage);render();return;}
+  if(target.dataset.selectStage){selectedStage=Number(target.dataset.selectStage);history.replaceState(null,'','#timeline?month='+selectedStage);render();return;}
+  if(target.dataset.expandAll){const expanded=target.dataset.expandAll==='true';document.querySelectorAll('.review-month').forEach(item=>item.open=expanded);target.dataset.expandAll=String(!expanded);target.textContent=expanded?'收起全部内容':'展开全部内容';return;}
   if(target.dataset.checkStage){document.querySelectorAll('[data-check-stage]').forEach(el=>el.classList.toggle('selected',el===target));document.getElementById('check-title').textContent=target.dataset.checkStage+' · 清单版式';toast('这里演示阶段切换，完整阶段物品将在下一轮展开。');return;}
   if(target.dataset.metric){document.querySelectorAll('[data-metric]').forEach(el=>el.classList.toggle('selected',el===target));document.querySelector('.card-heading h2').textContent=target.dataset.metric+' · 版式示意';toast('指标切换为布局演示，图线尚未接入标准数据。');return;}
   if(target.dataset.record){const type=target.dataset.record;openDialog('记录'+type+' · 样稿',`<p>先看看表单的使用方式。这里不创建真实宝宝记录。</p><label for="demo-date">记录日期</label><input id="demo-date" type="date" value="2026-11-26"><label for="demo-note">这次想记下什么</label><textarea id="demo-note" rows="3" placeholder="写下观察或备注"></textarea><button class="btn" data-demo-save="true">完成演示</button><p class="bottom-note">正式应用会按记录类型提供合适字段，并在服务器保存。</p>`);return;}

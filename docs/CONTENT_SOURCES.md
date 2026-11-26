@@ -52,3 +52,34 @@ N1/N3/E1 返回 HTTP 412，CDC D1/D2/D3/S1 与 HRSA T2 返回 HTTP 403，当前�
 健康内容复核完成前不以“专家已审”“医学认证”展示。专业复核若实际发生，才记录复核人、资质范围、日期和结论。
 
 设计中的内容目录、已核验事实、待核验规则和未来功能始终分开记录。HTML 预览阶段采用虚构家庭资料，未完成计算的数据需标注示意。
+
+## 2026-11-26 逐月内容补充
+
+已补写完整年龄内容评审稿，新增20项来源，加上原有17项共37项。来源元数据同时保存在 `previews/monthly-guide.js`，逐月页面按内容块引用。下表保留新增资料原始链接；原有读取限制仍保留，不因补写内容自动变成已核验。
+
+| 编号 | 原始资料 | 版本与取得范围 |
+| --- | --- | --- |
+| V4 | [中国疾控2026—2027流感指南](https://ivdc.chinacdc.cn/cnic/fascc/202609/t20260903_1839790.htm) | 已读取公开年度建议，6月龄及以上、首次/既往灭活接种与减毒活产品分别处理 |
+| V5 | [EV71技术指南原链接](https://www.chinacdc.cn/nip/ywdt/zcyj/zcjswj/202112/W020211206570536774575.pdf) | 检索取得主要内容；原链接当前404，具体产品规则未自动计算 |
+| D4 | [国家卫健委早期发展指南，中国政府网转载](https://app.www.gov.cn/govdata/gov/202502/09/524439/article.html) | 已读正文；2025公开，照护和评估节点依据 |
+| H1 | [NHS辅食准备与开始](https://www.nhs.uk/best-start-in-life/baby/weaning/how-to-start-weaning-your-baby/) | 已读正文，2026-11-26访问 |
+| H2 | [NHS婴幼儿口腔护理](https://www.nhs.uk/best-start-in-life/how-to-take-care-of-your-baby-or-toddlers-teeth/) | 已读刷牙、含氟牙膏米粒/豌豆用量与成人协助 |
+| H3 | [NHS出牙症状与乳牙顺序](https://www.nhs.uk/baby/babys-development/teething/baby-teething-symptoms/) | 2026-05-14复核；已读，窗口不是每月必达日期 |
+| H4 | [NHS儿童发热](https://www.nhs.uk/symptoms/fever-in-children/) | 已读年龄与危险表现，国内就医按当地医疗入口 |
+| H5 | [NHS宝宝睡眠](https://www.nhs.uk/baby/caring-for-a-newborn/helping-your-baby-to-sleep/) | 检索取得主要同房与节奏建议，其他正文待进一步复核 |
+| P1 | [教育部幼小科学衔接](https://www.moe.gov.cn/srcsite/A06/s3327/202104/t20210408_525137.html) | 已读2021正文，月度家庭活动为原创安排 |
+| P2 | [重庆高新区公开0～6岁儿童健康管理服务](https://gxq.cq.gov.cn/zwgk_202/jczwgkbzml/wsjkly/fwzn/jkfw/t_12499588_wap.html) | 检索读到国家通用儿保节点，具体项目由当地确认 |
+| G4 | [WHO女孩0～5岁体重简表](https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/weight-for-age/sft-wfa-girls-z-0-5.pdf?sfvrsn=6606c085_11) | WHO2006，读取0～60月中位数，kg |
+| G5 | [WHO男孩0～5岁体重简表](https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/weight-for-age/sft-wfa-boys-z-0-5.pdf?sfvrsn=c735bc54_16) | WHO2006，读取0～60月中位数，kg |
+| G6 | [WHO女孩0～2岁身长简表](https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/sft_lhfa_girls_z_0_2.pdf?sfvrsn=6b77f3cd_9) | WHO2006，读取0～23月中位数，cm，卧位 |
+| G7 | [WHO男孩0～2岁身长简表](https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/sft_lhfa_boys_z_0_2.pdf?sfvrsn=ebd98e93_9) | WHO2006，读取0～23月中位数，cm，卧位 |
+| G8 | [WHO女孩2～5岁身高简表](https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/sft_lhfa_girls_z_2_5.pdf?sfvrsn=72bff814_9) | WHO2006，读取24～60月中位数，cm，站位 |
+| G9 | [WHO男孩2～5岁身高简表](https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/sft_lhfa_boys_z_2_5.pdf?sfvrsn=e70e3a87_7) | WHO2006，读取24～60月中位数，cm，站位 |
+| G10 | [WHO女孩5～19岁身高简表](https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/height-for-age-%285-19-years%29/sft-hfa-girls-perc-5-19years.pdf?sfvrsn=59b013d8_4) | WHO2007，读取61～84月中位数，cm |
+| G11 | [WHO男孩5～19岁身高简表](https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/height-for-age-%285-19-years%29/sft-hfa-boys-perc-5-19years.pdf?sfvrsn=3fe316bf_4) | WHO2007，读取61～84月中位数，cm |
+| G12 | [WHO女孩5～10岁体重简表](https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-girls-z-5-10years.pdf?sfvrsn=ef362c66_4) | WHO2007，读取61～84月中位数，kg |
+| G13 | [WHO男孩5～10岁体重简表](https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-boys-z-5-10years.pdf?sfvrsn=dbc4f49d_4) | WHO2007，读取61～84月中位数，kg |
+
+国家免疫规划V3本轮进一步读取各疫苗使用说明与早产条款；WHO直接下载受403限制，数值由检索工具读取官方简表，未声称本地下载成功。所有中位数都不是合格线，尚未实现个体精确年龄百分位计算。
+
+小红书实际检索：[宝宝 每月 疫苗](https://www.xiaohongshu.com/search_result?keyword=%E5%AE%9D%E5%AE%9D%20%E6%AF%8F%E6%9C%88%20%E7%96%AB%E8%8B%97&source=web_search_result_notes)。网页显示“登录后查看搜索结果”，未取得笔记正文。该链接是检索记录，不能作为正文引用或临床依据；没有编造作者、笔记URL或已读结论。
