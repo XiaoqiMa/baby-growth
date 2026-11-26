@@ -1,0 +1,17 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.runtime/
+data/
+backups/
+logs/
+*.sqlite*
+__pycache__/
+*.pyc
+.venv/
+coverage/
+playwright-report/
+test-results/
