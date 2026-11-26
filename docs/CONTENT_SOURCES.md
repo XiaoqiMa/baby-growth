@@ -79,6 +79,7 @@ N1/N3/E1 返回 HTTP 412，CDC D1/D2/D3/S1 与 HRSA T2 返回 HTTP 403，当前�
 | G11 | [WHO男孩5～19岁身高简表](https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/height-for-age-%285-19-years%29/sft-hfa-boys-perc-5-19years.pdf?sfvrsn=3fe316bf_4) | WHO2007，读取61～84月中位数，cm |
 | G12 | [WHO女孩5～10岁体重简表](https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-girls-z-5-10years.pdf?sfvrsn=ef362c66_4) | WHO2007，读取61～84月中位数，kg |
 | G13 | [WHO男孩5～10岁体重简表](https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-boys-z-5-10years.pdf?sfvrsn=dbc4f49d_4) | WHO2007，读取61～84月中位数，kg |
+| G14 | [RCPCH Growth References：WHO LMS 表](https://github.com/rcpch/growth-references/tree/main/who2006) | WHO2006/2007 LMS参数，用于体重、身长/身高及BMI百分位计算 |
 
 国家免疫规划V3本轮进一步读取各疫苗使用说明与早产条款；WHO直接下载受403限制，数值由检索工具读取官方简表，未声称本地下载成功。所有中位数都不是合格线，尚未实现个体精确年龄百分位计算。
 

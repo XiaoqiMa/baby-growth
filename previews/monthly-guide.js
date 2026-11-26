@@ -24,7 +24,8 @@
     ['G10','WHO','女孩5～19岁年龄别身高简表','WHO 2007 · cm','已读取61～84月龄中位数','https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/height-for-age-%285-19-years%29/sft-hfa-girls-perc-5-19years.pdf?sfvrsn=59b013d8_4'],
     ['G11','WHO','男孩5～19岁年龄别身高简表','WHO 2007 · cm','已读取61～84月龄中位数','https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/height-for-age-%285-19-years%29/sft-hfa-boys-perc-5-19years.pdf?sfvrsn=3fe316bf_4'],
     ['G12','WHO','女孩5～10岁年龄别体重简表','WHO 2007 · kg','已读取61～84月龄中位数','https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-girls-z-5-10years.pdf?sfvrsn=ef362c66_4'],
-    ['G13','WHO','男孩5～10岁年龄别体重简表','WHO 2007 · kg','已读取61～84月龄中位数','https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-boys-z-5-10years.pdf?sfvrsn=dbc4f49d_4']
+    ['G13','WHO','男孩5～10岁年龄别体重简表','WHO 2007 · kg','已读取61～84月龄中位数','https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-boys-z-5-10years.pdf?sfvrsn=dbc4f49d_4'],
+    ['G14','RCPCH Growth References','WHO child growth standards – LMS tables','RCPCH WHO2006/WHO2007，源自WHO','已打包LMS参数用于年龄别体重、身长/身高和BMI百分位计算','https://github.com/rcpch/growth-references/tree/main/who2006']
   ];
 
   // 官方表的整月龄中位数，保留一位小数。24月龄起由身长转站位身高，61月龄起切换WHO2007。

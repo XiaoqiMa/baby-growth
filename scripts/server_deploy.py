@@ -79,10 +79,12 @@ def main():
                         dest.write_bytes(tar.extractfile(member).read())
                     else:
                         raise RuntimeError("制品包含非普通文件")
-            for name in ["index.html", "journal.html", "content-review.html", "model.js", "monthly-guide.js", "style.css"]:
+            for name in ["index.html", "journal.html", "content-review.html", "model.js", "monthly-guide.js",
+                         "growth.js", "growth-lms.json", "style.css"]:
                 if not (site / name).is_file():
                     raise RuntimeError("缺少页面资源：" + name)
-            subprocess.check_call(["node", "--check", str(site / "model.js")])
+            for script in ["model.js", "growth.js", "monthly-guide.js"]:
+                subprocess.check_call(["node", "--check", str(site / script)])
             validation = (
                 "const g=require(process.argv[1]); if(g.months.length!==84)throw Error('months');"
                 "g.months.forEach((m,i)=>{if(m.age!==i)throw Error('month order');"

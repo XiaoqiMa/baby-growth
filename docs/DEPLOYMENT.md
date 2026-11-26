@@ -32,7 +32,7 @@ ssh ag_machine2 python3 /home/maxiaoqi.mxq/services/baby-growth/manage.py status
 
 用户提供的 `parenting_app_logo_v3_1795681488223.jpg` 已查看并接入。原图位于 `/Users/xiaoqi/.gemini/antigravity/brain/ce83d783-f4ab-4d44-b558-85f406d73751/`；项目保存原图为 `previews/assets/jiabao-logo.jpg`，不修改图像，用页面布局调整留白与显示比例。双手/怀抱与新芽的构图、杏橙和灰绿适合方案B的家庭日记方向。
 
-本次发布的是内容评审与演示页面，不存储真实儿童资料，不包含数据库或个体医疗计算。
+当前发布包含逐月重点、完整清单、全年龄内容和浏览器本地记录。测量、喂养、睡眠、成长瞬间及清单保存在访问者浏览器的 `localStorage`，不会上传至服务器；曲线使用打包的 WHO LMS 参数计算体重、身长/身高和 BMI 百分位。当前没有账号、跨设备同步、服务器数据库或云端备份。
 
 ## 实际部署与验证
 

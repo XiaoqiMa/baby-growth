@@ -1,34 +1,16 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>家宝成长计划 · UI 设计样稿</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#faf5ef">
+  <title>家宝成长计划</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="preview-index">
-  <main class="index-wrap">
-    <div class="index-brand"><span class="brand-mark logo-frame"><img src="assets/jiabao-logo.jpg" alt="家宝成长计划标识：双手托住新芽"></span> 家宝成长计划 <span class="pill">设计评审 · v1</span></div>
-    <p class="eyebrow">陪伴每一段成长</p>
-    <h1>从第一声啼哭，<br>到第一次背上书包。</h1>
-    <p class="index-intro">当前暂选方案 B「温暖家庭日记」。我们沿着这个方向继续细化页面，也保留另外两套样稿方便对照。</p>
-    <a class="btn" style="margin-top:22px;background:#a35b3d;border-color:#a35b3d" href="journal.html">查看当前方案 B</a>
-    <a class="btn secondary" style="margin-top:22px;margin-left:8px" href="content-review.html">Review 完整逐月内容</a>
-    <div class="concept-grid">
-      <a class="concept concept-guide" href="guide.html">
-        <div class="mini-screen"><div class="mini-nav"></div><div class="mini-main"><div class="mini-hero"><span>6 个月 12 天</span><strong>慢慢探索，一起长大</strong></div><div class="mini-row"><i></i><i></i><i></i></div><div class="mini-lines"></div></div></div>
-        <span class="eyebrow">方案 A</span><h2>清爽成长手册</h2><p>年龄、照护、准备，一眼找到。适合长期查阅和日常安排。</p><span class="concept-link">打开样稿</span>
-      </a>
-      <a class="concept concept-journal" href="journal.html">
-        <div class="mini-screen"><div class="mini-nav"></div><div class="mini-main"><div class="mini-hero"><span>我们家的成长日记</span><strong>今天，也有小小的进步</strong></div><div class="mini-row"><i></i><i></i><i></i></div><div class="mini-lines"></div></div></div>
-        <span class="eyebrow">方案 B · 当前暂选</span><h2>温暖家庭日记</h2><p>亲子陪伴和生活记忆更突出，像一本慢慢写满的家庭手册。</p><span class="concept-link">打开当前方案</span>
-      </a>
-      <a class="concept concept-health" href="health.html">
-        <div class="mini-screen"><div class="mini-nav"></div><div class="mini-main"><div class="mini-hero"><span>成长与健康概览</span><strong>把重要的事，安排清楚</strong></div><div class="mini-row"><i></i><i></i><i></i></div><div class="mini-lines"></div></div></div>
-        <span class="eyebrow">方案 C</span><h2>简洁健康管理</h2><p>接种、儿保和测量记录更突出，适合重视计划和数据的家庭。</p><span class="concept-link">打开样稿</span>
-      </a>
-    </div>
-    <div class="index-note"><strong>这一轮可以看什么</strong><p>方案B的成长页已补充0～83月龄的完整正文，每月包括疫苗、儿保、喂养、生长、发育、牙齿、睡眠、照护、准备和活动；另有待产、新生儿与满7岁过渡。37项来源保留原始链接与核验状态。宝宝、个人测量与家庭安排仍为虚构示例；正式应用与个体健康计算尚未开发。</p></div>
-    <footer>家宝成长计划 · 2026 年 11 月 26 日 · 本地静态 UI 样稿</footer>
-  </main>
+<body data-theme="journal">
+  <div id="app"></div>
+  <script src="monthly-guide.js"></script>
+  <script src="growth.js"></script>
+  <script src="model.js"></script>
 </body>
 </html>
