@@ -4,6 +4,8 @@
 
 当前阶段：**设计 v1，等待用户评审**。按用户补充要求提供三套静态 UI 风格样稿；正式应用开发和服务器部署在设计确认后推进。
 
+当前视觉方向：用户暂选 **方案 B「温暖家庭日记」**，后续完整页面沿用该方向并继续迭代。[打开方案 B](previews/journal.html)。
+
 - [产品与页面详细设计](docs/PRODUCT_DESIGN_V1.md)
 - [资料来源与内容维护](docs/CONTENT_SOURCES.md)
 - [设计修订记录与 UI 样稿说明](docs/DESIGN_REVISIONS.md)
