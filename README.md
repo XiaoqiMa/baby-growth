@@ -17,4 +17,4 @@
 
 本项目使用独立 Git 仓库，与上级 Agent Pipeline 的代码、账号、运行数据和发布版本分别管理。
 
-后续部署目标为 `ag_machine2`。部署方案参考上级项目的 `scripts/sync_deploy.py`、`scripts/server_deploy.py` 和 `docs/DELIVERY.md`，采用 Git 同步、固定提交发布、独立服务目录及数据目录。当前未连接服务器、未确定端口、未部署。
+用户已要求部署当前评审页至 `ag_machine2`，服务器环境与18920端口已核实。发布使用 Git 同步、固定提交与独立用户级Nginx，详细入口、命令和验证记录见 [开发机部署](docs/DEPLOYMENT.md)。

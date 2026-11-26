@@ -1,0 +1,40 @@
+worker_processes 1;
+pid "__SERVICE_ROOT__/run/nginx.pid";
+error_log "__SERVICE_ROOT__/logs/error.log" warn;
+events { worker_connections 512; }
+http {
+    log_format minimal '$remote_addr $status $request_method $uri';
+    access_log "__SERVICE_ROOT__/logs/access.log" minimal;
+    client_body_temp_path "__SERVICE_ROOT__/run/client_temp";
+    proxy_temp_path "__SERVICE_ROOT__/run/proxy_temp";
+    fastcgi_temp_path "__SERVICE_ROOT__/run/fastcgi_temp";
+    uwsgi_temp_path "__SERVICE_ROOT__/run/uwsgi_temp";
+    scgi_temp_path "__SERVICE_ROOT__/run/scgi_temp";
+    sendfile on;
+    keepalive_timeout 30;
+    server_tokens off;
+    types {
+        text/html html htm;
+        text/css css;
+        application/javascript js mjs;
+        application/json json;
+        image/svg+xml svg;
+        image/png png;
+        image/jpeg jpg jpeg;
+        image/webp webp;
+        application/pdf pdf;
+    }
+    default_type application/octet-stream;
+    server {
+        listen __BIND_ADDRESS__:__PORT__;
+        server_name _;
+        root "__WEB_ROOT__";
+        index index.html;
+        autoindex off;
+        add_header X-Content-Type-Options nosniff always;
+        add_header Referrer-Policy same-origin always;
+        add_header Cache-Control "no-cache" always;
+        location / { try_files $uri $uri/ =404; }
+        location ~ /\. { deny all; }
+    }
+}
