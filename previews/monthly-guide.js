@@ -25,7 +25,10 @@
     ['G11','WHO','男孩5～19岁年龄别身高简表','WHO 2007 · cm','已读取61～84月龄中位数','https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/height-for-age-%285-19-years%29/sft-hfa-boys-perc-5-19years.pdf?sfvrsn=3fe316bf_4'],
     ['G12','WHO','女孩5～10岁年龄别体重简表','WHO 2007 · kg','已读取61～84月龄中位数','https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-girls-z-5-10years.pdf?sfvrsn=ef362c66_4'],
     ['G13','WHO','男孩5～10岁年龄别体重简表','WHO 2007 · kg','已读取61～84月龄中位数','https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-boys-z-5-10years.pdf?sfvrsn=dbc4f49d_4'],
-    ['G14','RCPCH Growth References','WHO child growth standards – LMS tables','RCPCH WHO2006/WHO2007，源自WHO','已打包LMS参数用于年龄别体重、身长/身高和BMI百分位计算','https://github.com/rcpch/growth-references/tree/main/who2006']
+    ['G14','RCPCH Growth References','WHO child growth standards – LMS tables','RCPCH WHO2006/WHO2007，源自WHO','已打包LMS参数用于年龄别体重、身长/身高和BMI百分位计算','https://github.com/rcpch/growth-references/tree/main/who2006'],
+    ['V6','中国疾控中心','水痘疫苗常见问题','2026-06-22 更新','水痘为12月龄以上易感者可选疫苗，推荐2剂；地方免费方案不同','https://www.chinacdc.cn/jkyj/mygh02/ymkyfjb/sd/202606/t20260622_1837288.html'],
+    ['V7','辉瑞中国医学信息','13价肺炎球菌结合疫苗补种指南','当前产品资料','示例产品基础程序2/4/6月龄、12～15月龄加强；其他产品需核对说明书','https://www.pfizermedicalinformation.cn/srd/download-document/a0r68000002eP0aAAE'],
+    ['V8','中国疾控中心','预防接种服务中的非免疫规划疫苗','2026-06-17','水痘、Hib、肺炎球菌、轮状病毒和流感等常见非免疫规划疫苗说明','https://www.chinacdc.cn/jkyj/mygh02/yfjzfw/jzfw/202606/t20260617_1836820.html']
   ];
 
   // 官方表的整月龄中位数，保留一位小数。24月龄起由身长转站位身高，61月龄起切换WHO2007。
@@ -137,6 +140,23 @@
     48:['脊灰第4剂：常规bOPV；已经按程序完成4剂含IPV成分疫苗的孩子无需再补一剂bOPV，门诊核对。'],
     72:['百白破第5剂（2026常规路径）。7～11岁补种中用的白破不是本节点的默认替代。','A群C群流脑后续节点（常规两剂中的第2剂），与前剂至少3年。','乙脑灭活路径第4剂；减毒活路径已经完成者不加打这一剂。']
   };
+  const optionalNodes = {
+    0:['轮状病毒疫苗：不同产品有严格起始和最大年龄限制，按已选产品尽早咨询；本计划不默认品牌。'],
+    2:['13价肺炎球菌结合（PCV13）第1剂：常见2/4/6月龄基础、12～15月龄加强；也存在不同载体与补种方案。','Hib第1剂：6月龄前通常按产品基础免疫；可与五联等程序核对。','五联第1剂：仅作为含百白破/脊灰/Hib成分的替代路径，接种后对应国家规划剂次不应重复。'],
+    3:['13价肺炎球菌结合第2剂（按所选产品程序）。','Hib第2剂或五联第2剂，按既定路径，不与NIP重复计算。'],
+    4:['13价肺炎球菌结合第3剂（按所选产品程序）。','Hib第3剂或五联第3剂，按既定路径。','轮状病毒后续剂次严格按所选产品年龄与间隔。'],
+    6:['流感：6月龄起可接种；首次使用灭活疫苗通常2剂、间隔至少4周，之后每季1剂，按当季产品与门诊安排。','EV71手足口病疫苗第1剂：≥6月龄；基础免疫2剂、间隔1个月，具体上限按说明书。','A+C群流脑结合疫苗：可选择替代A群多糖路径的常见方案之一，不能与所有A群剂次简单叠加。'],
+    7:['EV71第2剂：按首剂产品与门诊安排。','流感首次接种的第2剂若在本月到期，按接种卡与门诊日期。'],
+    8:['流感：达到季节性接种窗口且有需要时安排，不与8月龄国家规划麻腮风/乙脑混为同一剂。'],
+    9:['A+C群流脑结合后续剂次（若选择替代路径）按产品说明书；若使用国家规划A群多糖，则国家节点为第2剂。'],
+    12:['13价肺炎球菌结合第4剂（加强）：常见12～15月龄完成，须核对所选产品与既往剂次。','水痘疫苗第1剂：12月龄以上易感儿童；国内推荐2剂，地方免费政策和第二剂间隔不同。'],
+    18:['五联第4剂：作为百白破/脊灰/Hib替代路径，已有相应国家规划剂次时不重复。','Hib加强剂：按已选产品轨迹，不单独叠加到五联。','甲肝灭活疫苗第1剂：作为甲肝减毒活程序的可选替代路径，不是两条路径同时打。'],
+    24:['流感疫苗：每个流行季按当季产品安排。'],
+    36:['流感疫苗：每个流行季按当季产品安排。','A+C群流脑结合疫苗是否还差剂次由接种门诊核对。'],
+    48:['水痘疫苗第2剂：常见4～6岁或按地方方案与首剂至少3个月，具体按产品与当地政策。','流感疫苗：每个流行季按要求接种。'],
+    60:['流感疫苗：每个流行季按要求接种。'],
+    72:['流感疫苗：每个流行季按要求接种。']
+  };
   const checks = {
     0:'出院后1周内联系社区新生儿访视；按出院单核对遗传代谢病、听力等筛查及黄疸复查。筛查未过需依安排复查，不自行解读为确诊。',
     1:'满月儿童保健：吃奶与营养、生长、一般健康、早期发展和照护人状态一起评估；带出院与筛查记录。',
@@ -205,7 +225,7 @@
     {label:'第三周',title:'安抚与轻柔互动',items:['声音、抱持与表情回应宝宝；清醒时按接受程度短暂活动，困了停止。','检查衣物、皮肤、环境与喂养是否舒适，不把哭闹全部归于肠绞痛。','准备满月儿保问题：吃奶、睡眠、筛查、黄疸、体重和照护人状态。']},
     {label:'第四周与满月过渡',title:'把满月与接种安排衔接好',items:['满月儿保和乙肝第2剂以实际日期预约，带全部记录。','0月龄导航覆盖到满一个自然月，出生后0～27天医学新生儿期后也不留内容空档。','继续安全睡眠和奶类喂养，不因满月提前辅食或强制睡整夜。']}
   ];
-  const result={version:'monthly-v1-20261126',date:'2026-11-26',status:'完整年龄覆盖的内容评审稿，未经医学专业逐条复核',extraSources,months,prenatal,neonatal,growth,label};
+  const result={version:'monthly-v2-20261126',date:'2026-11-26',status:'完整年龄覆盖的内容版本，未经医学专业逐条复核',extraSources,months,prenatal,neonatal,vaccineNodes,optionalNodes,growth,label};
   if(typeof module!=='undefined'&&module.exports)module.exports=result;
   root.JIABAO_GUIDE=result;
 })(typeof window!=='undefined'?window:globalThis);

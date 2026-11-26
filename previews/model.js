@@ -54,7 +54,7 @@ const ref = id => {
   return `<a class="source-ref" href="${s[5]}" target="_blank" rel="noopener noreferrer">${esc(s[1])} · ${esc(s[2])}</a>`;
 };
 const routeParts=location.hash.slice(1).split('?');
-let currentView = ['home','timeline','checklist','growth','records','sources','family','allmonths'].includes(routeParts[0]) ? routeParts[0] : document.body.dataset.review==='all'?'allmonths':'home';
+let currentView = ['home','timeline','checklist','growth','records','vaccines','sources','family','allmonths'].includes(routeParts[0]) ? routeParts[0] : document.body.dataset.review==='all'?'allmonths':'home';
 const initialMonth=new URLSearchParams(routeParts[1]||'').get('month');
 let selectedStage = initialMonth!==null&&Number.isInteger(Number(initialMonth))&&Number(initialMonth)>=0&&Number(initialMonth)<84?Number(initialMonth):Math.min(childAge.whole,83);
 const navigation = [['home','home','今天'],['timeline','sprout','成长'],['checklist','list','清单'],['records','chart','记录'],['family','user','我的']];
@@ -98,12 +98,39 @@ function latestMeasurement() {
   const data = JIABAO.load();
   return data.measurements.slice().sort((a,b)=>a.date.localeCompare(b.date)).at(-1) || null;
 }
+function addMonthsDate(months) {
+  const [year,month,day]=JIABAO.PROFILE.birthDate.split('-').map(Number);
+  const date=new Date(year,month-1+months,1);
+  const last=new Date(date.getFullYear(),date.getMonth()+1,0).getDate();
+  date.setDate(Math.min(day,last));
+  return [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+}
+function vaccineGroupsAt(age) {
+  const group=[];
+  (guide.vaccineNodes[age]||[]).forEach((text,index)=>group.push({id:`nip-${age}-${index}`,kind:'必打',text,source:['V3']}));
+  (guide.optionalNodes[age]||[]).forEach((text,index)=>group.push({
+    id:`opt-${age}-${index}`,
+    kind:[2,3,4,18].includes(age)&&/五联|Hib|甲肝灭活/.test(text)?'可选替代':'可选',
+    text,
+    source:/流感/.test(text)?['V4']:/13价/.test(text)?['V7','V8']:/水痘/.test(text)?['V6']:['V8']
+  }));
+  return group;
+}
+function nextVaccineStage(age) {
+  return Object.keys({...guide.vaccineNodes,...guide.optionalNodes}).map(Number).filter(n=>n>age).sort((a,b)=>a-b).find(n=>vaccineGroupsAt(n).length);
+}
+function nextVaccineSummary(age) {
+  const next=nextVaccineStage(age);
+  if(next===undefined)return '持续核对已完成剂次';
+  const group=vaccineGroupsAt(next);
+  return `满${guide.label(next)}：${group.map(item=>item.text.split('：')[0]).join('、')}`;
+}
 function conciseHome() {
   const data = JIABAO.load();
   const latest = latestMeasurement();
   const result = latest ? JIABAO.measure(latest) : null;
   const m = guide.months[Math.min(childAge.whole,83)];
-  const vaccine = m.vaccination.startsWith('本月没有') ? '本月无新增规划疫苗' : m.vaccination.split('。')[0];
+  const vaccine = m.vaccination.startsWith('本月没有') ? nextVaccineSummary(m.age) : m.vaccination.split('。')[0];
   const growthText = result && !result.unavailable
     ? `<button class="metric-card warm" data-view="growth"><span>最近测量</span><strong>${latest.weight.toFixed(1)} kg</strong><small>体重 ${result.weight.percentile.toFixed(0)}% · ${latest.date}</small></button>`
     : `<button class="metric-card warm" data-record="测量"><span>成长记录</span><strong>记第一条</strong><small>自动计算男宝宝百分位</small></button>`;
@@ -113,7 +140,7 @@ function conciseHome() {
     <div class="home-illustration">${ageIllustration(childAge.whole)}</div>
   </section>
   <section class="focus-strip">
-    <button class="focus-tile" data-view="timeline"><span class="tile-icon">${icon('vaccine')}</span><b>疫苗</b><small>${esc(vaccine)}</small></button>
+    <button class="focus-tile" data-view="vaccines"><span class="tile-icon">${icon('vaccine')}</span><b>疫苗</b><small>${esc(vaccine)}</small></button>
     <button class="focus-tile" data-view="timeline"><span class="tile-icon">${icon('tooth')}</span><b>牙齿</b><small>${esc(teethFocus(childAge.whole))}</small></button>
     <button class="focus-tile" data-view="timeline"><span class="tile-icon">${icon('sprout')}</span><b>动作与交流</b><small>${esc(movementFocus(childAge.whole))}</small></button>
     ${growthText}
@@ -175,14 +202,19 @@ function shortText(text, length=36) {
   return first.length > length ? first.slice(0,length) + '…' : first;
 }
 function monthCard(m) {
-  const vax = m.vaccination.startsWith('本月没有') ? '无新增规划苗' : shortText(m.vaccination,34);
+  const ownV= vaccineGroupsAt(m.age);
+  const next=nextVaccineStage(m.age);
+  const nextV=next===undefined?[]:vaccineGroupsAt(next);
+  const vax = ownV.length ? ownV.map(item=>item.text.split('：')[0]).join('、') : (nextV.length?`下一阶段 ${guide.label(next)}：${nextV.map(item=>item.text.split('：')[0]).join('、')}`:'持续核对已完成剂次');
   const visual = ageIllustration(m.age);
   return `<article class="month-card"><section class="month-card-hero"><div><span class="eyebrow">${esc(m.label)}${m.age===childAge.whole?' · 家宝现在':''}</span><h2>${esc(m.title)}</h2><p>${esc(shortText(m.development,50))}</p></div><div class="month-illustration">${visual}</div></section>
     <section class="month-focus-grid">
-      <div class="focus-card coral"><span class="tile-icon">${icon('vaccine')}</span><h3>本月疫苗</h3><p>${esc(vax)}</p><small>${esc(m.upcoming)}</small></div>
+      <button class="focus-card coral vaccine-link" data-view="vaccines"><span class="tile-icon">${icon('vaccine')}</span><h3>疫苗计划</h3><p>${esc(vax)}</p><small>${esc(nextVaccineSummary(m.age))}<br>点击记录接种状态</small></button>
       <div class="focus-card sage"><span class="tile-icon">${icon('tooth')}</span><h3>牙齿与口腔</h3><p>${esc(teethFocus(m.age))}</p><small>首颗牙多在6～12月出现，顺序有个体差异。</small></div>
       <div class="focus-card sand"><span class="tile-icon">${icon('sprout')}</span><h3>动作发展</h3><p>${esc(movementFocus(m.age))}</p><small>提供安全空间，按孩子自己的节奏探索。</small></div>
       <div class="focus-card peach"><span class="tile-icon">${icon('heart')}</span><h3>本月照护</h3><p>${esc(shortText(m.care,36))}</p><small>${esc(shortText(m.activity,34))}</small></div>
+      <button class="focus-card feed-link" data-view="records"><span class="tile-icon">${icon('spoon')}</span><h3>喂养计划</h3><p>${esc(shortText(m.feeding,42))}</p><small>点击记录今天的喂养</small></button>
+      <button class="focus-card sleep-link" data-view="records"><span class="tile-icon">${icon('moon')}</span><h3>睡眠与互动</h3><p>${esc(shortText(m.sleep,42))}</p><small>看睡前照顾，也可以记录睡眠</small></button>
     </section>
     <details class="month-detail"><summary>查看完整本月内容 <span>疫苗详情 · 喂养 · 生长 · 发育 · 安全 · 准备</span></summary>
       <div class="detail-stack">
@@ -197,7 +229,7 @@ function monthCard(m) {
         ${detailRow('需要关注',m.concern,m.citations.urgent,m.urgent)}
       </div>
     </details>
-    <section class="month-growth-line"><span>男宝宝参考（${m.growth.standard}）</span><b>${m.growth.boy.height.toFixed(1)} cm</b><b>${m.growth.boy.weight.toFixed(1)} kg</b><small>满月龄中位数，不是达标线</small><button class="text-btn" data-view="growth">查看家宝记录</button></section>
+    <section class="month-growth-line"><span>男宝宝参考（${m.growth.standard}）</span><b>${m.growth.boy.height.toFixed(1)} cm</b><b>${m.growth.boy.weight.toFixed(1)} kg</b><small>满月龄中位数，不是达标线</small><button class="text-btn" data-view="growth">查看家宝记录</button><div class="month-nav"><button data-month-step="-1" ${m.age===0?'disabled':''}>‹ 上个月</button><button data-month-step="1" ${m.age===83?'disabled':''}>下个月 ›</button></div></section>
   </article>`;
 }
 function detailRow(title,text,sourceIds=[],extra='') {
@@ -292,6 +324,29 @@ function recordsView() {
   return `${heading('成长记录', '喂养、睡眠和成长瞬间保存在当前设备', '<button class="btn" data-record="成长">'+icon('plus')+'记一条</button>')}<div class="quick-record-grid"><button data-record="喂养"><span>${icon('bottle')}</span><b>喂养</b><small>奶量与辅食</small></button><button data-record="睡眠"><span>${icon('moon')}</span><b>睡眠</b><small>入睡与醒来</small></button><button data-record="测量"><span>${icon('chart')}</span><b>测量</b><small>身高体重</small></button><button data-record="成长"><span>${icon('heart')}</span><b>成长</b><small>新技能与瞬间</small></button></div><section class="card record-list"><div class="card-heading"><h2>最近记录</h2><button class="text-btn" data-export="true">导出全部</button></div>${records.length?records.map(item=>`<div class="record-item"><div class="record-date">${item.date.slice(5).replace('-','/')}</div><div><b>${esc(item.type)} · ${esc(item.value)}</b><small>${esc(item.note||'无备注')}</small></div><button class="icon-btn" aria-label="删除记录" data-delete-record="${item.id}">×</button></div>`).join(''):'<p class="empty-text">还没有生活记录，从今天的一顿饭或一次小进步开始。</p>'}</section>`;
 }
 
+function vaccineStatus(id) {
+  const state=JIABAO.load();
+  return state.vaccinations.find(item=>item.id===id)||{status:'待门诊确认',date:''};
+}
+function vaccineCard(age,item) {
+  const saved=vaccineStatus(item.id);
+  const due=addMonthsDate(age);
+  const sourceIds=item.source||['V3'];
+  return `<div class="vaccine-item"><div class="vaccine-badge ${item.kind==='必打'?'required':'optional'}">${item.kind}</div><div class="vaccine-copy"><h3>${esc(item.text.split('：')[0])}</h3><p>${esc(item.text.split('：').slice(1).join('：')||'按产品说明书与接种门诊确认')}</p><small>参考起始年龄 ${guide.label(age)} · ${due}</small><div class="inline-sources">${sourceIds.map(ref).join(' · ')}</div></div><div class="vaccine-state"><select data-vaccine-status="${item.id}" aria-label="${esc(item.text.split('：')[0])}状态"><option ${saved.status==='待门诊确认'?'selected':''}>待门诊确认</option><option ${saved.status==='已预约'?'selected':''}>已预约</option><option ${saved.status==='已接种'?'selected':''}>已接种</option><option ${saved.status==='不适用'?'selected':''}>不适用</option></select><input type="date" data-vaccine-date="${item.id}" value="${saved.date||''}" aria-label="接种或预约日期"></div></div>`;
+}
+function vaccineView() {
+  const state=JIABAO.load();
+  const next=nextVaccineStage(childAge.whole);
+  const nextGroup=next===undefined?[]:vaccineGroupsAt(next);
+  const completed=state.vaccinations.filter(item=>item.status==='已接种').length;
+  const ages=Object.keys({...guide.vaccineNodes,...guide.optionalNodes}).map(Number).sort((a,b)=>a-b).filter(age=>vaccineGroupsAt(age).length);
+  return `${heading('疫苗计划', `男宝宝 · ${childAge.label} · 必打、可选和替代路径分开展示`, '<button class="btn secondary" id="print-vaccines" onclick="window.print()">打印计划</button>')}
+    <section class="vaccine-hero"><div><span class="eyebrow">${next===undefined?'持续核对':'下一阶段 · '+guide.label(next)}</span><h2>${next===undefined?'按门诊记录继续核对':next===12?'满1岁的两项常见可选疫苗':nextGroup.length+'项需要确认'}</h2><p>${next===undefined?'所有已选剂次完成后继续按当地免疫人员和产品说明核对。':nextGroup.map(item=>item.text.split('：')[0]).join(' · ')}</p></div><div class="vaccine-summary"><strong>${completed}</strong><span>已接种记录</span><small>只统计在本页面登记的项目</small></div></section>
+    <section class="card vaccine-explain"><h2>怎么使用</h2><p><b>必打</b>指国家免疫规划对应剂次；<b>可选</b>是非免疫规划疫苗；<b>可选替代</b>表示已经选择某种联合或替代程序后，应核对对应剂次，避免重复。</p><p>价格、免费政策和城市项目会变化，本页不写固定价格。水痘、PCV13 等不同产品处方可能不同，预约和补种最终以接种门诊核对为准。</p></section>
+    <section class="vaccine-upcoming"><div class="card-heading"><h2>${next===undefined?'后续核对':guide.label(next)+'待确认'}</h2><span class="pill">${next===12?'2 项可选':'共 '+nextGroup.length+' 项'}</span></div>${next===undefined?'<p>当前计划无后续固定节点。</p>':nextGroup.map(item=>vaccineCard(next,item)).join('')}</section>
+    <section class="card vaccine-all"><div class="card-heading"><div><h2>完整疫苗计划</h2><p>国家规划与常见可选项目按年龄排列</p></div></div>${ages.map(age=>`<details class="vaccine-age" ${age===next?'open':''}><summary><b>${guide.label(age)}</b><span>${vaccineGroupsAt(age).filter(i=>i.kind==='必打').length} 项必打 · ${vaccineGroupsAt(age).filter(i=>i.kind!=='必打').length} 项可选</span></summary>${vaccineGroupsAt(age).map(item=>vaccineCard(age,item)).join('')}</details>`).join('')}</section>`;
+}
+
 function sourceView() {
   return `${heading('每一条重要信息，都能找到出处', '原始链接、机构、版本与核验状态分别保存。检索日期：2026-11-26。')}<p class="section-intro">已读取与尚待核验的资料分别标明。HTTP 403/412 表示本轮无法自动读取正文；列出链接不代表其全文已审核。正式健康内容在发布前逐条核对。</p><div class="source-grid">${sources.map(s=>`<article class="card source-card"><span class="pill">${s[0]} · ${s[1]}</span><h3>${s[2]}</h3><p>${s[3]}</p><p class="source-status">${s[4]}</p><a href="${s[5]}" target="_blank" rel="noopener noreferrer">打开原始资料</a></article>`).join('')}</div>`;
 }
@@ -317,9 +372,9 @@ function render() {
 }
 
 function renderV2() {
-  const labels={home:'今天',timeline:'每月重点',checklist:'准备清单',growth:'成长曲线',records:'记录',sources:'资料来源',family:'宝宝档案'};
-  const views={home:conciseHome,timeline,checklist:checklistLive,growth:growthLive,records:recordsView,sources:sourceView,family:familyLive};
-  document.getElementById('app').innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark logo-frame"><img src="assets/jiabao-logo.jpg" alt="家宝成长计划标识"></span>家宝成长计划</a><div class="brand-sub">陪伴每一段成长</div><p class="nav-caption">成长计划</p>${navigation.map(([key,img,label])=>`<button class="nav-item ${currentView===key?'active':''}" data-view="${key}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}<p class="nav-caption">更多</p><button class="nav-item ${currentView==='growth'?'active':''}" data-view="growth">${icon('chart')}生长百分位</button><button class="nav-item ${currentView==='sources'?'active':''}" data-view="sources">${icon('book')}资料来源</button><div class="sidebar-bottom"><a href="#family">${JIABAO.PROFILE.name} · 男宝宝</a><a href="#family">${childAge.label}</a></div></aside><div class="main-shell"><header class="topbar"><span class="crumb">家宝成长计划 <span aria-hidden="true">/</span> ${labels[currentView]}</span><div class="top-actions"><span class="pill">${JIABAO.PROFILE.name} · ${childAge.label}</span><button class="avatar" data-view="family" aria-label="打开宝宝档案">家</button></div></header><main class="content">${views[currentView]()}<footer class="bottom-note">家宝成长计划 · ${JIABAO.PROFILE.name}的成长记录<br>记录与清单保存在当前浏览器。健康内容参考所附来源，具体诊疗以医生意见为准。<button class="text-btn" data-view="sources">查看资料来源</button></footer></main></div></div><nav class="mobile-nav" aria-label="主要导航">${navigation.map(([key,img,label])=>`<button data-view="${key}" class="${currentView===key?'active':''}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}</nav><dialog id="detail-dialog" class="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close-btn" aria-label="关闭" id="close-dialog">×</button></div><div id="dialog-body" class="dialog-body"></div></dialog><div id="toast" class="toast" role="status" hidden></div>`;
+  const labels={home:'今天',timeline:'每月重点',checklist:'准备清单',growth:'成长曲线',records:'记录',vaccines:'疫苗计划',sources:'资料来源',family:'宝宝档案'};
+  const views={home:conciseHome,timeline,checklist:checklistLive,growth:growthLive,records:recordsView,vaccines:vaccineView,sources:sourceView,family:familyLive,allmonths:fullReview};
+  document.getElementById('app').innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark logo-frame"><img src="assets/jiabao-logo.jpg" alt="家宝成长计划标识"></span>家宝成长计划</a><div class="brand-sub">陪伴每一段成长</div><p class="nav-caption">成长计划</p>${navigation.map(([key,img,label])=>`<button class="nav-item ${currentView===key?'active':''}" data-view="${key}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}<p class="nav-caption">更多</p><button class="nav-item ${currentView==='vaccines'?'active':''}" data-view="vaccines">${icon('vaccine')}疫苗计划</button><button class="nav-item ${currentView==='growth'?'active':''}" data-view="growth">${icon('chart')}生长百分位</button><button class="nav-item ${currentView==='sources'?'active':''}" data-view="sources">${icon('book')}资料来源</button><div class="sidebar-bottom"><a href="#family">${JIABAO.PROFILE.name} · 男宝宝</a><a href="#family">${childAge.label}</a></div></aside><div class="main-shell"><header class="topbar"><span class="crumb">家宝成长计划 <span aria-hidden="true">/</span> ${labels[currentView]}</span><div class="top-actions"><span class="pill">${JIABAO.PROFILE.name} · ${childAge.label}</span><button class="avatar" data-view="family" aria-label="打开宝宝档案">家</button></div></header><main class="content">${views[currentView]()}<footer class="bottom-note">家宝成长计划 · ${JIABAO.PROFILE.name}的成长记录<br>记录与清单保存在当前浏览器。健康内容参考所附来源，具体诊疗以医生意见为准。<button class="text-btn" data-view="sources">查看资料来源</button></footer></main></div></div><nav class="mobile-nav" aria-label="主要导航">${navigation.map(([key,img,label])=>`<button data-view="${key}" class="${currentView===key?'active':''}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}</nav><dialog id="detail-dialog" class="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close-btn" aria-label="关闭" id="close-dialog">×</button></div><div id="dialog-body" class="dialog-body"></div></dialog><div id="toast" class="toast" role="status" hidden></div>`;
 }
 
 function openDialog(title, body) {
@@ -396,6 +451,7 @@ document.addEventListener('click',event=>{
   if(target.dataset.detail){detail(Number(target.dataset.detail));return;}
   if(target.dataset.content){const content=contents[target.dataset.content];openDialog(content[0],content[1]);return;}
   if(target.dataset.selectStage){selectedStage=Number(target.dataset.selectStage);history.replaceState(null,'','#timeline?month='+selectedStage);render();return;}
+  if(target.dataset.monthStep){selectedStage=Math.max(0,Math.min(83,selectedStage+Number(target.dataset.monthStep)));history.replaceState(null,'','#timeline?month='+selectedStage);render();return;}
   if(target.dataset.expandAll){const expanded=target.dataset.expandAll==='true';document.querySelectorAll('.review-month').forEach(item=>item.open=expanded);target.dataset.expandAll=String(!expanded);target.textContent=expanded?'收起全部内容':'展开全部内容';return;}
   if(target.dataset.checkStage){document.querySelectorAll('[data-check-stage]').forEach(el=>el.classList.toggle('selected',el===target));document.getElementById('check-title').textContent=target.dataset.checkStage+' · 清单版式';toast('这里演示阶段切换，完整阶段物品将在下一轮展开。');return;}
   if(target.dataset.metric){document.querySelectorAll('[data-metric]').forEach(el=>el.classList.toggle('selected',el===target));document.querySelector('.card-heading h2').textContent=target.dataset.metric+' · 版式示意';toast('指标切换为布局演示，图线尚未接入标准数据。');return;}
@@ -413,6 +469,8 @@ document.addEventListener('change',event=>{
   if(target.id==='style-select'){location.href=target.value+'.html#'+currentView;return;}
   if(target.dataset.check!==undefined){const key=Number(target.dataset.check);target.checked?checked.add(key):checked.delete(key);target.closest('.check-row').classList.toggle('checked',target.checked);document.getElementById('check-count').textContent=checked.size+' / '+checklistItems.length+' 已准备';document.getElementById('check-fill').style.width=checked.size/checklistItems.length*100+'%';}
   if(target.dataset.liveCheck){JIABAO.toggleCheck(target.dataset.liveCheck);render();return;}
+  if(target.dataset.vaccineStatus){const saved=vaccineStatus(target.dataset.vaccineStatus);JIABAO.setVaccination(target.dataset.vaccineStatus,target.value,saved.date);toast('接种状态已保存');return;}
+  if(target.dataset.vaccineDate){const saved=vaccineStatus(target.dataset.vaccineDate);JIABAO.setVaccination(target.dataset.vaccineDate,saved.status,target.value);toast('日期已保存');return;}
 });
 window.addEventListener('who-ready',()=>{if(currentView==='growth')render();});
 render();

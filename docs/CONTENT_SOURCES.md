@@ -80,6 +80,9 @@ N1/N3/E1 返回 HTTP 412，CDC D1/D2/D3/S1 与 HRSA T2 返回 HTTP 403，当前�
 | G12 | [WHO女孩5～10岁体重简表](https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-girls-z-5-10years.pdf?sfvrsn=ef362c66_4) | WHO2007，读取61～84月中位数，kg |
 | G13 | [WHO男孩5～10岁体重简表](https://cdn.who.int/media/docs/default-source/child-growth/growth-reference-5-19-years/weight-for-age-%285-10-years%29/sft-wfa-boys-z-5-10years.pdf?sfvrsn=dbc4f49d_4) | WHO2007，读取61～84月中位数，kg |
 | G14 | [RCPCH Growth References：WHO LMS 表](https://github.com/rcpch/growth-references/tree/main/who2006) | WHO2006/2007 LMS参数，用于体重、身长/身高及BMI百分位计算 |
+| V6 | [中国疾控：水痘疫苗常见问题](https://www.chinacdc.cn/jkyj/mygh02/ymkyfjb/sd/202606/t20260622_1837288.html) | 水痘疫苗12月龄起可选、推荐2剂，地方免费策略不同 |
+| V7 | [辉瑞中国医学信息：13价肺炎球菌结合疫苗补种指南](https://www.pfizermedicalinformation.cn/srd/download-document/a0r68000002eP0aAAE) | PCV13示例产品基础程序与12～15月龄加强；其他产品须核对说明书 |
+| V8 | [中国疾控：预防接种服务中的非免疫规划疫苗](https://www.chinacdc.cn/jkyj/mygh02/yfjzfw/jzfw/202606/t20260617_1836820.html) | 水痘、Hib、肺炎球菌、轮状病毒和流感等常见非免疫规划疫苗资料 |
 
 国家免疫规划V3本轮进一步读取各疫苗使用说明与早产条款；WHO直接下载受403限制，数值由检索工具读取官方简表，未声称本地下载成功。所有中位数都不是合格线，尚未实现个体精确年龄百分位计算。
 
