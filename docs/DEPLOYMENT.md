@@ -33,3 +33,9 @@ ssh ag_machine2 python3 /home/maxiaoqi.mxq/services/baby-growth/manage.py status
 用户提供的 `parenting_app_logo_v3_1795681488223.jpg` 已查看并接入。原图位于 `/Users/xiaoqi/.gemini/antigravity/brain/ce83d783-f4ab-4d44-b558-85f406d73751/`；项目保存原图为 `previews/assets/jiabao-logo.jpg`，不修改图像，用页面布局调整留白与显示比例。双手/怀抱与新芽的构图、杏橙和灰绿适合方案B的家庭日记方向。
 
 本次发布的是内容评审与演示页面，不存储真实儿童资料，不包含数据库或个体医疗计算。
+
+## 实际部署与验证
+
+本服务已在上述目录和18920端口发布。通过Git推送并在服务器检查84个月内容、JavaScript语法与Nginx配置。已从本机直接访问远端方案B、完整内容页、CSS、两份JS、Logo及健康接口，均返回200且MIME正确；这些页面资源的SHA256与本地对应文件一致。源码、README与Git配置不由网页提供。
+
+浏览器实际打开远端页面，验证Logo、6/8月龄切换、乙脑两条路径和完整内容页的84篇正文、924个内容块；检查时无脚本错误。手机Logo布局经调整，与正文分开显示。用户级Nginx运行及本服务`@reboot`项已核实；未重启共享服务器验证开机行为。

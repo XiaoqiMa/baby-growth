@@ -113,7 +113,8 @@ def main():
     config = config.replace("__BIND_ADDRESS__", args.bind).replace("__PORT__", str(args.port))
     candidate = root / "run/nginx-candidate.conf"
     candidate.write_text(config)
-    subprocess.check_call([nginx, "-t", "-p", str(root) + "/", "-c", str(candidate)])
+    subprocess.check_call([nginx, "-e", str(root / "logs/error.log"), "-t",
+                           "-p", str(root) + "/", "-c", str(candidate)])
     if not previous:
         with socket.socket() as sock:
             sock.bind((args.bind, args.port))
