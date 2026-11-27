@@ -13,6 +13,7 @@
 - [完整逐月内容评审](previews/content-review.html)
 - [本轮内容说明与核验范围](docs/CONTENT_REVIEW_V1.md)
 - [图片与视觉素材说明](docs/ASSET_SOURCES.md)
+- [GitHub Pages 发布说明](docs/GITHUB_PAGES.md)
 
 在项目目录运行 `python3 -m http.server 18920 --bind 127.0.0.1 --directory previews`，打开 `http://127.0.0.1:18920/`。全部资源在本地，无第三方字体或脚本依赖。
 
