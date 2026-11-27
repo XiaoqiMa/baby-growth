@@ -87,6 +87,8 @@ N1/N3/E1 返回 HTTP 412，CDC D1/D2/D3/S1 与 HRSA T2 返回 HTTP 403，当前�
 | H7 | [NHS：10～12月龄喂养](https://www.nhs.uk/best-start-in-life/baby/weaning/what-to-feed-your-baby/10-to-12-months/) | 食物质地、用杯和约400ml/天配方奶参考 |
 | H8 | [HealthyChildren：夜间睡眠](https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Sleeping-Through-the-Night.aspx) | 婴儿夜醒与睡眠发展参考 |
 | H9 | [NHS：5岁以下儿童紧急就医提示](https://www.nhs.uk/baby/health/when-to-get-urgent-medical-help-for-babies-and-children-under-5/) | 呼吸困难、精神状态等急症提示 |
+| R1 | [英国红十字会：婴儿噎食急救](https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/choking-baby) | 1岁以内严重气道梗阻：背部拍击与胸部冲击 |
+| R2 | [美国心脏协会：儿科基础生命支持](https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support) | 儿童严重气道梗阻：背部拍击与腹部冲击循环 |
 
 国家免疫规划V3本轮进一步读取各疫苗使用说明与早产条款；WHO直接下载受403限制，数值由检索工具读取官方简表，未声称本地下载成功。所有中位数都不是合格线，尚未实现个体精确年龄百分位计算。
 

@@ -12,10 +12,13 @@
 - [网页首页](previews/index.html)
 - [完整逐月内容评审](previews/content-review.html)
 - [本轮内容说明与核验范围](docs/CONTENT_REVIEW_V1.md)
+- [图片与视觉素材说明](docs/ASSET_SOURCES.md)
 
 在项目目录运行 `python3 -m http.server 18920 --bind 127.0.0.1 --directory previews`，打开 `http://127.0.0.1:18920/`。全部资源在本地，无第三方字体或脚本依赖。
 
 测量、喂养、睡眠和成长记录保存在当前浏览器的本地存储；清理浏览器数据会清除记录，页面可导出 JSON 备份。尚未接入账号、跨设备同步或服务器数据库。
+
+主页面向浏览与查找资料：每月重点、喂养、牙齿、发育、睡眠、健康、安全和疫苗分别有独立专题。记录、测量和准备事项放在次要工具入口。
 
 本项目使用独立 Git 仓库，与上级 Agent Pipeline 的代码、账号、运行数据和发布版本分别管理。
 

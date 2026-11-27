@@ -54,12 +54,12 @@ const ref = id => {
   return `<a class="source-ref" href="${s[5]}" target="_blank" rel="noopener noreferrer">${esc(s[1])} · ${esc(s[2])}</a>`;
 };
 const routeParts=location.hash.slice(1).split('?');
-let currentView = ['home','timeline','checklist','growth','records','vaccines','tips','sources','family','allmonths'].includes(routeParts[0]) ? routeParts[0] : document.body.dataset.review==='all'?'allmonths':'home';
+let currentView = ['home','timeline','checklist','growth','records','vaccines','tips','feeding','teeth','development','sleep','health','safety','sources','family','allmonths'].includes(routeParts[0]) ? routeParts[0] : document.body.dataset.review==='all'?'allmonths':'home';
 const initialMonth=new URLSearchParams(routeParts[1]||'').get('month');
 let selectedStage = initialMonth!==null&&Number.isInteger(Number(initialMonth))&&Number(initialMonth)>=0&&Number(initialMonth)<84?Number(initialMonth):Math.min(childAge.whole,83);
 let tipCategory = '推荐';
 let tipQuery = '';
-const navigation = [['home','home','今天'],['timeline','sprout','成长'],['checklist','list','清单'],['records','chart','记录'],['family','user','我的']];
+const navigation = [['home','home','今天'],['timeline','sprout','每月'],['tips','book','科普'],['vaccines','vaccine','疫苗'],['family','user','我的']];
 
 function chart(big = false) {
   return `<svg class="${big ? 'big-chart' : 'tiny-chart'}" viewBox="0 0 640 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label="生长曲线版式示意，参考线为占位，并非真实 WHO 百分位数据">
@@ -133,32 +133,32 @@ function conciseHome() {
   const result = latest ? JIABAO.measure(latest) : null;
   const m = guide.months[Math.min(childAge.whole,83)];
   const vaccine = m.vaccination.startsWith('本月没有') ? nextVaccineSummary(m.age) : m.vaccination.split('。')[0];
-  const growthText = result && !result.unavailable
-    ? `<button class="metric-card warm" data-view="growth"><span>最近测量</span><strong>${latest.weight.toFixed(1)} kg</strong><small>体重 ${result.weight.percentile.toFixed(0)}% · ${latest.date}</small></button>`
-    : `<button class="metric-card warm" data-record="测量"><span>成长记录</span><strong>记第一条</strong><small>自动计算男宝宝百分位</small></button>`;
-  return `${heading(`你好，${JIABAO.PROFILE.name}`, `${JIABAO.PROFILE.birthDate}出生 · 男宝宝 · 今天${childAge.label}`, '<button class="btn round" data-record="测量">'+icon('plus')+'记测量</button>')}
+  return `${heading(`你好，${JIABAO.PROFILE.name}`, `${JIABAO.PROFILE.birthDate}出生 · 男宝宝 · 今天${childAge.label}`, '<button class="btn round" data-view="timeline">'+icon('book')+'本月指南</button>')}
   <section class="home-hero">
-    <div class="home-hero-copy"><span class="eyebrow">${childAge.whole===0?'出生与满月':childAge.whole+'月龄'}重点 · 当前阶段</span><h1>${esc(m.title)}</h1><p>${esc(m.development.split('。')[0])}。</p><div class="hero-actions"><button class="btn" data-view="timeline">看本月重点</button><button class="btn secondary" data-view="checklist">准备清单</button></div></div>
+    <div class="home-hero-copy"><span class="eyebrow">${childAge.whole===0?'出生与满月':childAge.whole+'月龄'} · 本月成长课</span><h1>${esc(m.title)}</h1><p>${esc(m.development.split('。')[0])}。</p><div class="hero-actions"><button class="btn" data-view="timeline">看本月重点</button><button class="btn secondary" data-view="tips">查育儿知识</button></div></div>
     <div class="home-illustration">${ageIllustration(childAge.whole)}</div>
   </section>
   <section class="focus-strip">
     <button class="focus-tile" data-view="vaccines"><span class="tile-icon">${icon('vaccine')}</span><b>疫苗</b><small>${esc(vaccine)}</small></button>
-    <button class="focus-tile" data-view="timeline"><span class="tile-icon">${icon('tooth')}</span><b>牙齿</b><small>${esc(teethFocus(childAge.whole))}</small></button>
-    <button class="focus-tile" data-view="timeline"><span class="tile-icon">${icon('sprout')}</span><b>动作与交流</b><small>${esc(movementFocus(childAge.whole))}</small></button>
-    ${growthText}
+    <button class="focus-tile" data-view="teeth"><span class="tile-icon">${icon('tooth')}</span><b>牙齿</b><small>${esc(teethFocus(childAge.whole))}</small></button>
+    <button class="focus-tile" data-view="development"><span class="tile-icon">${icon('sprout')}</span><b>动作与发育</b><small>${esc(movementFocus(childAge.whole))}</small></button>
+    <button class="focus-tile" data-view="feeding"><span class="tile-icon">${icon('spoon')}</span><b>喂养与辅食</b><small>${esc(shortText(m.feeding,28))}</small></button>
   </section>
   <div class="home-grid">
-    <section class="card visual-card"><div class="card-heading"><div><h2>家宝的成长册</h2><p>真实记录保存在这台设备</p></div><button class="text-btn" data-view="growth">查看全部</button></div><div class="story-row"><div class="story-art">${recordArt()}</div><div><h3>${latest?'最近一次成长记录':'还没有测量记录'}</h3><p>${latest?`${latest.date} · ${latest.weight.toFixed(1)} kg · ${latest.height.toFixed(1)} cm`:'添加体重和身长/身高，自动计算WHO百分位。'}</p><button class="text-btn" data-record="测量">${latest?'记录新的测量':'现在记录'}</button></div></div></section>
-    <section class="card"><div class="card-heading"><h2>最近安排</h2><span class="pill">${esc(m.label)}</span></div><ul class="short-list"><li><b>疫苗</b><span>${esc(vaccine)}</span></li><li><b>儿保</b><span>${esc(m.check.split('；')[0])}</span></li><li><b>家里</b><span>${esc(m.care.split('；')[0])}</span></li></ul><button class="btn full secondary" data-view="timeline">查看完整本月计划</button></section>
+    <section class="card visual-card"><div class="card-heading"><div><h2>本月推荐阅读</h2><p>先从最常见的喂养、牙齿和互动问题开始</p></div><button class="text-btn" data-view="tips">全部科普</button></div><div class="home-reading-list">${tipsByCategory(['喂养','牙齿','互动']).map(tip=>`<button data-tip="${tip.id}"><span>${icon(tip.icon)}</span><div><b>${esc(tip.title)}</b><small>${esc(tip.summary)}</small></div></button>`).join('')}</div></section>
+    <section class="card"><div class="card-heading"><h2>接下来要关注</h2><span class="pill">${esc(m.label)}</span></div><ul class="short-list"><li><b>疫苗</b><span>${esc(vaccine)}</span></li><li><b>牙齿</b><span>${esc(teethFocus(m.age))}</span></li><li><b>动作</b><span>${esc(movementFocus(m.age))}</span></li></ul><button class="btn full secondary" data-view="timeline">查看完整本月指南</button></section>
   </div>
-  <section class="tips-preview"><div class="card-heading"><div><h3>这个月的小妙招</h3><p>奶量、辅食、夜醒、长牙和生病，短句先看重点。</p></div><button class="text-btn" data-view="tips">更多妙招</button></div><div class="tip-preview-grid">${homeTips().map(tip=>`<button class="tip-preview-card" data-tip="${tip.id}"><span>${icon(tip.icon)}</span><b>${esc(tip.title)}</b><small>${esc(tip.summary)}</small></button>`).join('')}</div></section>
-  <section class="journal-band"><span class="icon">${icon('heart')}</span><div><h3>今天的小瞬间</h3><p>第一次尝试、一次拥抱、一个新词，都值得记下来。</p></div><button class="btn secondary" data-record="成长">写一条</button></section>`;
+  <section class="tips-preview"><div class="card-heading"><div><h3>夜醒、生病与安全</h3><p>先看可以马上做的处理，再看何时需要就医。</p></div><button class="text-btn" data-view="tips">更多妙招</button></div><div class="tip-preview-grid">${tipsByCategory(['睡眠','健康','安全']).map(tip=>`<button class="tip-preview-card" data-tip="${tip.id}"><span>${icon(tip.icon)}</span><b>${esc(tip.title)}</b><small>${esc(tip.summary)}</small></button>`).join('')}</div></section>
+  <section class="journal-band"><span class="icon">${icon('chart')}</span><div><h3>可选工具</h3><p>只想阅读时完全不用记录；需要时再打开成长曲线、清单或生活记录。</p></div><button class="btn secondary" data-view="growth">成长工具</button></section>`;
 }
 function homeTips() {
   return JIABAO_TIPS.filter(tip=>childAge.whole>=tip.min&&childAge.whole<=tip.max).slice(0,3);
 }
+function tipsByCategory(categories, limit=3) {
+  return JIABAO_TIPS.filter(tip=>categories.includes(tip.category)&&childAge.whole>=tip.min&&childAge.whole<=tip.max).slice(0,limit);
+}
 function tipCard(tip) {
-  return `<details class="tip-card"><summary><span class="tip-icon">${icon(tip.icon)}</span><span><b>${esc(tip.title)}</b><small>${esc(tip.summary)}</small></span><em>${esc(tip.category)}</em></summary><div class="tip-body">${tip.details.map(text=>`<p>${esc(text)}</p>`).join('')}<div class="inline-sources">${tip.sources.map(id=>ref(id)).join(' · ')}</div><button class="btn secondary" data-add-task="${esc(tip.action)}" data-task-due="">+ ${esc(tip.action)}</button></div></details>`;
+  return `<details class="tip-card"><summary><span class="tip-icon">${icon(tip.icon)}</span><span><b>${esc(tip.title)}</b><small>${esc(tip.summary)}</small></span><em>${esc(tip.category)}</em></summary><div class="tip-body">${tip.details.map(text=>`<p>${esc(text)}</p>`).join('')}<div class="inline-sources">${tip.sources.map(id=>ref(id)).join(' · ')}</div></div></details>`;
 }
 function tasksPanel() {
   const tasks=JIABAO.load().tasks;
@@ -166,14 +166,49 @@ function tasksPanel() {
   return `<div class="task-list">${tasks.slice().reverse().map(task=>`<label class="task-check ${task.done?'done':''}"><input type="checkbox" data-toggle-task="${task.id}" ${task.done?'checked':''}><span>${esc(task.title)}</span><small>${task.done?'已完成':'待完成'}</small></label>`).join('')}</div>`;
 }
 function tipsView() {
-  const categories=['推荐','喂养','睡眠','牙齿','健康','安全','互动'];
+  const categories=[['推荐','推荐'],['喂养','feeding'],['睡眠','sleep'],['牙齿','teeth'],['健康','health'],['安全','safety'],['互动','development']];
   const relevant=JIABAO_TIPS.filter(tip=>{
     const inAge=childAge.whole>=tip.min&&childAge.whole<=tip.max;
     const inCategory=tipCategory==='推荐'?inAge:tip.category===tipCategory;
     const inQuery=!tipQuery||`${tip.title}${tip.summary}${tip.details.join('')}`.includes(tipQuery);
     return inCategory&&inQuery;
   });
-  return `${heading('育儿小妙招', '先看一句重点，点开再看怎么做', '<button class="btn secondary" data-view="timeline">回本月计划</button>')}<section class="tips-hero"><div><span class="eyebrow">家宝目前 · ${childAge.label}</span><h2>吃、睡、长牙、生病，都整理成好用的小卡片</h2><p>先给可以马上做的建议；涉及药物、就医和个体情况时，以专业意见为准。</p></div>${ageIllustration(childAge.whole)}</section><div class="tip-tools"><div class="month-picker">${categories.map(category=>`<button class="age-btn ${tipCategory===category?'selected':''}" data-tip-category="${category}">${category}</button>`).join('')}</div><label class="tip-search"><span>搜索</span><input id="tip-search" type="search" value="${esc(tipQuery)}" placeholder="例如：奶量、夜醒、出牙、发热"></label></div><div class="tips-layout"><section class="tip-list">${relevant.length?relevant.map(tipCard).join(''):'<div class="card empty-text">没有找到相关内容，换个关键词试试。</div>'}</section><aside class="card task-panel"><div class="card-heading"><h2>我的待办</h2><span class="pill">${JIABAO.load().tasks.filter(t=>!t.done).length} 项</span></div>${tasksPanel()}</aside></div>`;
+  return `${heading('育儿小妙招', '先看一句重点，点开再看怎么做', '<button class="btn secondary" data-view="timeline">回本月计划</button>')}<section class="tips-hero"><div><span class="eyebrow">家宝目前 · ${childAge.label}</span><h2>吃、睡、长牙、生病，都整理成好用的小卡片</h2><p>先给可以马上做的建议；涉及药物、就医和个体情况时，以专业意见为准。</p></div>${ageIllustration(childAge.whole)}</section><div class="tip-tools"><div class="month-picker">${categories.map(([category,view])=>`<button class="age-btn ${view==='推荐'&&tipCategory==='推荐'?'selected':''}" ${view==='推荐'?`data-tip-category="推荐"`:`data-view="${view}"`}>${category}</button>`).join('')}</div><label class="tip-search"><span>搜索</span><input id="tip-search" type="search" value="${esc(tipQuery)}" placeholder="例如：奶量、夜醒、出牙、发热"></label></div><div class="tips-layout"><section class="tip-list">${relevant.length?relevant.map(tipCard).join(''):'<div class="card empty-text">没有找到相关内容，换个关键词试试。</div>'}</section><aside class="card task-panel"><div class="card-heading"><h2>我的待办</h2><span class="pill">${JIABAO.load().tasks.filter(t=>!t.done).length} 项</span></div>${tasksPanel()}</aside></div>`;
+}
+
+const topicConfig = {
+  feeding:{title:'喂养与辅食',category:'喂养',tagline:'奶量、餐次、食物质地与每日搭配',icon:'spoon'},
+  teeth:{title:'牙齿与口腔',category:'牙齿',tagline:'出牙顺序、清洁、疼痛与看牙时机',icon:'tooth'},
+  development:{title:'动作与发育',category:'互动',tagline:'动作、语言、认知、自理和亲子游戏',icon:'sprout'},
+  sleep:{title:'睡眠与夜醒',category:'睡眠',tagline:'作息、夜醒、安抚与安全睡眠',icon:'moon'},
+  health:{title:'健康与生病',category:'健康',tagline:'发热、感冒、腹泻与需要就医的信号',icon:'heart'},
+  safety:{title:'安全与居家',category:'安全',tagline:'呛噎、跌落、误食、交通与家庭检查',icon:'home'}
+};
+function topicIntro(topic) {
+  if(topic==='feeding'){
+    return `<div class="topic-stat-grid"><div class="topic-stat"><span>奶类参考</span><strong>约400<small>ml/天</small></strong><p>10～12月龄配方奶参考，母乳按需求</p></div><div class="topic-stat"><span>辅食</span><strong>2～3<small>餐</small></strong><p>WS/T 678—2020的9～12月龄参考</p></div><div class="topic-stat"><span>加餐</span><strong>1～2<small>次</small></strong><p>以饥饱、总量和生长趋势调整</p></div></div><div class="meal-timeline"><div><b>早晨</b><span>奶或早餐，软主食＋蛋/肉</span></div><div><b>上午</b><span>水果等少量加餐</span></div><div><b>午间</b><span>软饭/面＋蔬菜＋富铁食物</span></div><div><b>下午</b><span>奶或加餐</span></div><div><b>晚间</b><span>家庭软食，睡前按需求奶</span></div></div><p class="topic-caveat">这是一天大致排布，不是必须吃完的菜单。特殊配方、过敏或吞咽问题按个体方案。</p>`;
+  }
+  if(topic==='teeth'){
+    const order=[['下门牙','约6月'],['上门牙','约6～8月'],['侧门牙','约8～10月'],['第一乳磨牙','约12月'],['犬牙','约18月'],['第二乳磨牙','约24月']];
+    return `<div class="tooth-order">${order.map((item,index)=>`<button data-tooth-order="${index}" class="tooth-step"><span>${index+1}</span><b>${item[0]}</b><small>${item[1]}</small></button>`).join('')}</div><div class="tooth-note"><span>常见顺序</span><p>多数宝宝约6月龄开始长牙，也有更早或晚于12月；顺序和牙数有个体差异。大多数孩子在2～3岁完成20颗乳牙。</p></div><button class="text-btn" data-record="牙齿">需要时再记录第一颗牙</button>`;
+  }
+  if(topic==='development'){
+    return `<div class="domain-grid">${[['大运动','翻身、坐、扶站与行走'],['精细动作','抓握、捏取、拿勺与搭积木'],['语言沟通','发声、指物、听懂与表达'],['认知探索','模仿、寻找物品与因果关系'],['社交情绪','看人脸、轮流、求助与互动'],['生活自理','用杯、脱衣、洗手与参与']].map((x,i)=>`<div class="domain-card ${i%2?'sage':'coral'}"><span>0${i+1}</span><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div><div class="month-observe card"><span class="eyebrow">${childAge.label} · 可以留意</span><h3>${movementFocus(childAge.whole)}</h3><p>${esc(guide.months[childAge.whole].development)}</p><button class="btn secondary" data-record="成长">记录一次观察</button></div>`;
+  }
+  if(topic==='sleep'){
+    return `<div class="routine-flow">${[['洗漱','温水简单清洁'],['换洗','尿布与睡衣'],['降刺激','弱光、轻声'],['陪伴','绘本与拥抱'],['告别','固定一句话']].map((x,i)=>`<div class="routine-step"><span>${i+1}</span><div><b>${x[0]}</b><small>${x[1]}</small></div></div>`).join('')}</div><div class="sleep-note-grid"><div><h3>夜醒时</h3><p>先检查尿布、冷热、鼻塞、 Hunger与不适，保持弱光和简短回应。</p></div><div><h3>不要比较</h3><p>每个孩子夜醒频率不同。持续呼吸异常或白天精神差需评估。</p></div></div>`;
+  }
+  if(topic==='health'){
+    return `<div class="red-flag-card"><span class="pill">立即就医</span><h3>这些表现不等待</h3><p>呼吸困难或胸口凹陷、口唇发青、难唤醒、抽搐、严重脱水、疑似误吞电池/磁铁。</p></div><div class="health-quick-grid">${[['发热','记录温度、饮水、尿量与精神；未满3月龄≥38℃需尽快就医'],['感冒咳嗽','补水与休息；不要自行用复方感冒药'],['腹泻呕吐','留意尿量和精神；不要自配浓补液'],['皮疹','记录形态、扩散、瘙痒和伴随症状']].map(x=>`<div><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>`;
+  }
+  return `<div class="safety-room">${[['呛噎','坐稳吃，避免整颗坚果和硬圆食物'],['跌落','楼梯、床和高处持续看护'],['误食','药物、清洁剂、电池和磁铁上锁'],['溺水','水桶、浴缸和水边不离开成人'],['交通','适龄座椅、头盔与接送规则'],['烫伤','热饮、锅具和热水龙头隔离']].map(x=>`<div><span>${icon('heart')}</span><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div><section class="first-aid-card"><div class="card-heading"><div><span class="eyebrow">家长必读</span><h2>宝宝噎住了怎么办</h2><p>先判断是否还能响亮咳嗽、哭或说话。</p></div><span class="first-aid-alert">严重梗阻＝立即呼救</span></div><div class="choking-flow"><div><span>1</span><h3>还能有力咳嗽</h3><p>鼓励继续咳嗽，保持看护，不要拍背打断有效咳嗽，也不要用手盲目掏嘴。若咳嗽变弱或无法呼吸，立即急救。</p></div><div><span>2</span><h3>不能哭、咳或呼吸</h3><p>让旁人立即拨打急救电话；中国大陆可拨120。把电话开免提，马上开始下面的急救循环。</p></div><div><span>3</span><h3>&lt;1岁：5次背部拍击</h3><p>让宝宝脸朝下俯卧在前臂或大腿上，头低于身体，托住头下颌，用掌根在两肩胛骨之间拍击5次。每次检查口中有无异物，只取看得见的异物。</p></div><div><span>4</span><h3>&lt;1岁：5次胸部冲击</h3><p>翻为脸朝上并托住头，用两指在胸骨下半段快速向下冲击5次。检查口腔，再与5次背部拍击交替。婴儿不能做腹部冲击。</p></div><div><span>5</span><h3>1岁以上儿童</h3><p>先5次背部拍击；若未排出，从背后环抱，一手握拳放在肚脐上方、胸骨下方，另一手包住拳头，快速向内、向上做5次腹部冲击。继续交替并检查口腔。</p></div><div><span>6</span><h3>失去反应</h3><p>立即呼救并按规范开始心肺复苏。无论是否排出异物，经过胸部/腹部冲击或发生过严重窒息，都应接受医疗评估。</p></div></div><div class="first-aid-sources">${['R1','R2','H9'].map(ref).join(' · ')}</div><p class="topic-caveat">文字不能替代线下急救培训。建议家长参加婴幼儿心肺复苏与气道梗阻课程，并在模型上练熟手法。最新指南在细节上有地区差异，以所在地区急救培训为准。</p></section><section class="card note-card"><h3>家庭安全检查</h3><p>建议每周绕家走一圈，按宝宝当前活动能力调整。孩子懂了规则，也不能撤掉物理防护。</p><button class="btn secondary" data-view="checklist">打开按月龄准备指南</button></section>`;
+}
+function topicPage(topicKey) {
+  const config=topicConfig[topicKey];
+  const related=JIABAO_TIPS.filter(tip=>tip.category===config.category&&childAge.whole>=tip.min&&childAge.whole<=tip.max);
+  const images={feeding:'assets/feeding-family.png',teeth:'assets/tooth-care-family.png',development:'assets/development-family.png',sleep:'assets/sleep-family.png'};
+  const image=images[topicKey];
+  return `${heading(config.title,config.tagline,`<button class="btn secondary" data-view="timeline">回本月重点</button>`)}<div class="topic-tabs">${Object.entries(topicConfig).map(([key,item])=>`<button class="${key===topicKey?'selected':''}" data-view="${key}">${item.title}</button>`).join('')}</div><section class="topic-hero ${image?'with-photo':''}"><div><span class="eyebrow">${childAge.label} · 当前专题</span><h2>${esc(guide.months[childAge.whole].title)}</h2><p>${esc(shortText(guide.months[childAge.whole][topicKey==='feeding'?'feeding':topicKey==='teeth'?'teeth':topicKey==='development'?'development':topicKey==='sleep'?'sleep':topicKey==='health'?'concern':'care'],80))}</p></div>${image?`<img class="topic-image" src="${image}" alt="${config.title}插画">`:ageIllustration(childAge.whole)}</section>${topicIntro(topicKey)}<section class="topic-tip-section"><div class="card-heading"><h2>实用建议</h2><p>点开卡片查看完整说明和来源</p></div><div class="tip-list">${related.map(tipCard).join('')}</div></section>`;
 }
 function movementFocus(age) {
   if(age<2)return '抬头与头颈控制';
@@ -218,7 +253,7 @@ const stages = [
 ];
 function timeline() {
   const group = selectedStage<12?0:Math.floor(selectedStage/12)*12;
-  return `${heading('每月重点', '只看关键变化，详情按需展开', '<a class="btn secondary" href="content-review.html">全部内容</a>')}<div class="month-picker" aria-label="选择年龄">${[0,12,24,36,48,60,72].map(n=>`<button class="age-btn ${group===n?'selected':''}" data-select-stage="${n}">${n===0?'0～1岁':n/12+'～'+(n/12+1)+'岁'}</button>`).join('')}</div><div class="month-picker month-list">${guide.months.filter(m=>m.age>=group&&m.age<group+12).map(m=>`<button class="age-btn ${selectedStage===m.age?'selected':''}" data-select-stage="${m.age}">${m.age===0?'出生':m.age===12?'1岁':m.age%12===0?(m.age/12)+'岁':(m.age%12)+'月'}${m.age===childAge.whole?' · 当前':''}</button>`).join('')}</div>${monthCard(guide.months[selectedStage])}`;
+  return `${heading('每月重点', '只看关键变化，详情按需展开', '<a class="btn secondary" href="content-review.html">完整知识库</a>')}<div class="month-picker" aria-label="选择年龄">${[0,12,24,36,48,60,72].map(n=>`<button class="age-btn ${group===n?'selected':''}" data-select-stage="${n}">${n===0?'0～1岁':n/12+'～'+(n/12+1)+'岁'}</button>`).join('')}</div><div class="month-picker month-list">${guide.months.filter(m=>m.age>=group&&m.age<group+12).map(m=>`<button class="age-btn ${selectedStage===m.age?'selected':''}" data-select-stage="${m.age}">${m.age===0?'出生':m.age===12?'1岁':m.age%12===0?(m.age/12)+'岁':(m.age%12)+'月'}${m.age===childAge.whole?' · 当前':''}</button>`).join('')}</div>${monthCard(guide.months[selectedStage])}`;
 }
 
 function shortText(text, length=36) {
@@ -234,11 +269,11 @@ function monthCard(m) {
   return `<article class="month-card"><section class="month-card-hero"><div><span class="eyebrow">${esc(m.label)}${m.age===childAge.whole?' · 家宝现在':''}</span><h2>${esc(m.title)}</h2><p>${esc(shortText(m.development,50))}</p></div><div class="month-illustration">${visual}</div></section>
     <section class="month-focus-grid">
       <button class="focus-card coral vaccine-link" data-view="vaccines"><span class="tile-icon">${icon('vaccine')}</span><h3>疫苗计划</h3><p>${esc(vax)}</p><small>${esc(nextVaccineSummary(m.age))}<br>点击记录接种状态</small></button>
-      <div class="focus-card sage"><span class="tile-icon">${icon('tooth')}</span><h3>牙齿与口腔</h3><p>${esc(teethFocus(m.age))}</p><small>首颗牙多在6～12月出现，顺序有个体差异。</small></div>
-      <div class="focus-card sand"><span class="tile-icon">${icon('sprout')}</span><h3>动作发展</h3><p>${esc(movementFocus(m.age))}</p><small>提供安全空间，按孩子自己的节奏探索。</small></div>
-      <div class="focus-card peach"><span class="tile-icon">${icon('heart')}</span><h3>本月照护</h3><p>${esc(shortText(m.care,36))}</p><small>${esc(shortText(m.activity,34))}</small></div>
-      <button class="focus-card feed-link" data-view="records"><span class="tile-icon">${icon('spoon')}</span><h3>喂养计划</h3><p>${esc(shortText(m.feeding,42))}</p><small>点击记录今天的喂养</small></button>
-      <button class="focus-card sleep-link" data-view="records"><span class="tile-icon">${icon('moon')}</span><h3>睡眠与互动</h3><p>${esc(shortText(m.sleep,42))}</p><small>看睡前照顾，也可以记录睡眠</small></button>
+      <button class="focus-card sage topic-link" data-view="teeth"><span class="tile-icon">${icon('tooth')}</span><h3>牙齿与口腔</h3><p>${esc(teethFocus(m.age))}</p><small>看出牙顺序、刷牙方法和记录</small></button>
+      <button class="focus-card sand topic-link" data-view="development"><span class="tile-icon">${icon('sprout')}</span><h3>动作与发育</h3><p>${esc(movementFocus(m.age))}</p><small>看动作、语言、认知和互动建议</small></button>
+      <button class="focus-card peach topic-link" data-view="safety"><span class="tile-icon">${icon('heart')}</span><h3>照护与安全</h3><p>${esc(shortText(m.care,36))}</p><small>检查家中安全，了解常见意外处理</small></button>
+      <button class="focus-card feed-link" data-view="feeding"><span class="tile-icon">${icon('spoon')}</span><h3>喂养与辅食</h3><p>${esc(shortText(m.feeding,42))}</p><small>看奶量、餐次、质地和食物建议</small></button>
+      <button class="focus-card sleep-link" data-view="sleep"><span class="tile-icon">${icon('moon')}</span><h3>睡眠与夜醒</h3><p>${esc(shortText(m.sleep,42))}</p><small>看睡前流程、夜醒处理和睡眠安全</small></button>
     </section>
     <details class="month-detail"><summary>查看完整本月内容 <span>疫苗详情 · 喂养 · 生长 · 发育 · 安全 · 准备</span></summary>
       <div class="detail-stack">
@@ -315,6 +350,55 @@ function checklistLive() {
   return `${heading('准备清单', '清单会保存在当前设备，可随时回来继续。')}<div class="month-picker">${Object.entries(labels).map(([key,label])=>`<button class="age-btn ${checkGroup===key?'selected':''}" data-check-group="${key}">${label}</button>`).join('')}</div><section class="card checklist-card"><div class="card-heading"><div><h2>${labels[checkGroup]}</h2><p>已完成 ${done} / ${ids.length}</p></div><button class="btn secondary" onclick="window.print()">打印</button></div><div class="progress-track"><div class="progress-fill" style="width:${done/ids.length*100}%"></div></div><div class="check-grid">${ids.map((label,i)=>{const id=checkGroup+'-'+i;return `<label class="check-tile ${data.checks.includes(id)?'done':''}"><input type="checkbox" data-live-check="${id}" ${data.checks.includes(id)?'checked':''}><span class="check-art">${icon(i%4===0?'moon':i%4===1?'bottle':i%4===2?'list':'heart')}</span><b>${label}</b><small>${data.checks.includes(id)?'已准备':'待准备'}</small></label>`}).join('')}</div></section>`;
 }
 
+const prepGuideGroups = {
+  birth:{label:'待产与出生',intro:'出生前先把睡眠、喂养、出院和手续安排好；很多可选用品可以晚点买。',items:[
+    ['安全睡眠空间','出生前','准备婴儿床或同房独立睡眠位置、坚固平整床垫和合适床单。睡眠区不要枕头、床围和松散软物。'],
+    ['基础换洗','出生前少量','先准备新生儿纸尿裤试用装、柔巾、换洗垫和 4～6 件连体衣。尺寸会很快变化，不建议一次囤很多。'],
+    ['喂养用品','出生前按方式','母乳喂养优先准备喂养支持与舒适姿势；瓶喂需准备合适奶嘴、奶瓶、清洁工具和按说明冲调的配方奶。吸奶器和储奶用品按实际需求再买。'],
+    ['洗浴与体温','出生前','准备浴盆或安全洗浴方案、柔软毛巾和体温计。所有洗澡时间都要成人持续看护。'],
+    ['医院资料','出生前','按医院清单准备证件、住院用品和出院材料。各地办证、医保与接种建档要求不同。'],
+    ['安全座椅','出生前','乘车家庭要按宝宝身高体重选择并正确安装安全座椅。二手座椅需确认来源、历史和说明书。']
+  ]},
+  feeding:{label:'喂养与辅食',intro:'辅食通常约满 6 月龄开始。准备用品和食物质地要跟着能力走，不需要一次买齐。',items:[
+    ['先判断准备信号','约 5～6 月龄','看头颈稳定、能在支撑下坐、抓物入口、对食物感兴趣并能吞咽。单看“盯着大人吃饭”不够。'],
+    ['6 月龄前的工具','约 5 月龄开始看','只需了解高脚椅、软头小勺、围兜和小碗。餐椅要能支撑坐姿，餐盘和餐具易清洗；辅食机不是必需品。'],
+    ['第一口辅食','约满 6 月龄','从富铁食物、小份和舌头能压碎的质地开始，继续奶类喂养。一次引入一种主要新食物并观察反应。'],
+    ['6～8 月龄餐次','满 6 月龄后','国内 WS/T 678—2020 参考为逐渐增加到每日 1～2 餐，以奶类为主；食物从泥糊逐渐到碎末状。'],
+    ['9～12 月龄餐次','约 9 月龄','国内参考为每日 2～3 餐辅食、1～2 次加餐，继续奶类。食物质地逐步到软碎块和可抓握食物。'],
+    ['奶量参考','10～12 月龄','NHS 页面给出的配方奶参考约 400ml/天，只作起点。母乳通常按需求，最终结合三餐、食欲和生长趋势。'],
+    ['练习用杯','约 8～12 月龄','准备开口杯或无阀自由流杯练少量饮水。不要在奶瓶里长期装果汁、甜饮。'],
+    ['进餐安全','开始辅食起','坐稳、成人近距离看护，避免奔跑或躺卧进食。不要给 1 岁内宝宝蜂蜜，避免整颗坚果、硬圆食物和不适合的黏软块。'],
+    ['外出用品','实际需要时','准备易洗围兜、分格餐盒、水杯和湿巾。保温罐、研磨碗等按家庭使用频率选择，不必全部购买。'],
+    ['12 月龄后的变化','满 1 岁','可逐步增加家庭食物，继续保持多样和适合咀嚼的质地；1 岁后可选择全脂牛奶作为奶类的一部分。具体奶量与特殊配方按儿保意见。']
+  ]},
+  mobility:{label:'爬走与居家安全',intro:'宝宝出现翻身后就要重新检查家中环境，移动能力往往比家长预期来得快。',items:[
+    ['地面活动区','翻身并开始移动前','清理出一块可看见成人的安全地面，放稳固活动垫，周围避免小零件、电线与易倒物。'],
+    ['家具固定','约 6～9 月龄','高柜、电视和轻质书架固定；插座加保护；尖角做缓冲。不要等会走才处理。'],
+    ['楼梯与高处','开始爬行前','安装合适护栏，换尿布台与床边保持成人看护。不能依赖孩子记住“不要过去”。'],
+    ['小物件与药物','开始手抓入口','电池、磁铁、硬币、药品和清洁剂全部上锁收纳；兄姐玩具也要按年龄筛选。'],
+    ['外出与乘车','按实际出行','选合适安全座椅、推车和防护用品；水边、道路、电动车与停车场持续成人看护。']
+  ]},
+  toilet:{label:'如厕与自理',intro:'先看孩子是否表达尿便、愿意坐一会儿和参与脱裤，不按月龄强迫训练。',items:[
+    ['观察准备表现','约 18～30 月龄','能表达尿便、保持尿布一段时间干、对便盆感兴趣、能参与穿脱时再温和尝试；反复尿湿不惩罚。'],
+    ['需要的工具','看到准备表现后','稳固便盆、脚凳、易脱衣物、备用裤子。外出如厕用品按需要准备。'],
+    ['排便问题','出现便秘时','持续疼痛、便血、憋便或排尿异常应先就医，不靠训练或限制饮水解决。']
+  ]},
+  preschool:{label:'入园准备',intro:'入园日期由家庭与当地园所决定。先看饮食、睡眠、分离和交接，不追求统一能力门槛。',items:[
+    ['园所信息','计划入园前 1～3 个月','了解官方清单、作息、费用、教师交接、过敏与药物管理，不照搬外地或旧政策。'],
+    ['生活用品','按园所通知','备用衣物、姓名标记、水杯、午睡用品。避免上传或随意公开儿童证件和隐私资料。'],
+    ['分离与适应','入园前几周','使用固定、简短告别，告知谁来接。允许孩子表达不舍，不用突然消失来“训练勇敢”。']
+  ]},
+  school:{label:'小学入学',intro:'重点准备作息、自理、沟通和学校适应，不把提前刷题作为入学门槛。',items:[
+    ['当地方案','按当地时间表','年龄、房户、报名和材料要求每年可能调整，只使用当地教育部门官方通知。'],
+    ['生活和学习用品','开学前','按学校清单准备书包、水杯、文具、雨具和姓名标记。控制书包重量，鞋服用着舒适。'],
+    ['健康交接','开学前','整理视力、口腔、接种和药物/过敏信息；只提交必要资料，交接待办事项。'],
+    ['适应与沟通','入学前后','熟悉作息和接送，教孩子向老师求助。持续焦虑、拒学、睡眠或进食变化要了解原因。']
+  ]}
+};
+function prepGuideView() {
+  return `${heading('按月龄准备指南', '告诉你在什么阶段准备什么，以及为什么需要。不需要提前把清单全部买齐。')}<div class="month-picker">${Object.entries(prepGuideGroups).map(([key,group])=>`<button class="age-btn ${checkGroup===key?'selected':''}" data-prep-group="${key}">${group.label}</button>`).join('')}</div><section class="prep-intro"><h2>${prepGuideGroups[checkGroup].label}</h2><p>${prepGuideGroups[checkGroup].intro}</p></section><section class="prep-list">${prepGuideGroups[checkGroup].items.map((item,index)=>`<details class="prep-item" ${index===0?'open':''}><summary><span>${index+1}</span><div><b>${esc(item[0])}</b><small>${esc(item[1])}</small></div><em>${esc(item[1])}</em></summary><p>${esc(item[2])}</p></details>`).join('')}</section><section class="card note-card"><h3>购买原则</h3><p>基础、安全和高频使用的先准备；特殊功能、清洗复杂或尺寸很快就会变小的用品，先了解再决定。清单不是购买考试。</p></section>`;
+}
+
 function growth() {
   return `${heading('看家宝自己的变化', '数字连同测量日期和方法一起保留，读趋势之前先看数据。','<button class="btn" data-record="测量">'+icon('plus')+'添加测量</button>')}<section class="card"><div class="card-heading"><div><h2>体重 · 版式示意</h2><p>虚构宝宝 · 实际年龄 6 个月 12 天</p></div><span class="pill">尚未实现百分位计算</span></div><div class="metric-tabs"><button class="age-btn selected" data-metric="体重">体重</button><button class="age-btn" data-metric="身长 / 身高">身长 / 身高</button><button class="age-btn" data-metric="头围">头围</button></div>${chart(true)}<p class="chart-label">深色：个人示例记录的呈现方式。浅色：参考线占位，非真实 WHO 数据。正式页面将使用核验后的标准表。</p></section><section class="card" style="margin-top:22px"><div class="card-heading"><h2>测量记录</h2><span class="pill">全部为虚构示例</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>测量日期</th><th>阶段</th><th>体重</th><th>身长</th><th>方式</th></tr></thead><tbody><tr><td>2026-05-14</td><td>出生</td><td>3.2 kg</td><td>50.0 cm</td><td>卧位</td></tr><tr><td>2026-07-14</td><td>2 月龄</td><td>5.0 kg</td><td>57.8 cm</td><td>卧位</td></tr><tr><td>2026-09-14</td><td>4 月龄</td><td>6.3 kg</td><td>63.0 cm</td><td>卧位</td></tr><tr><td>2026-11-24</td><td>6 月龄</td><td>7.2 kg</td><td>67.2 cm</td><td>卧位</td></tr></tbody></table></div></section><section class="card note-card" style="margin-top:22px"><h3>参考曲线的依据</h3><p>0～60 完成月龄拟采用 WHO 2006 标准，61 月龄起采用 WHO 2007 参考。标准切换会在页面明确说明；此样稿没有计算百分位。</p>${ref('G1')}<br>${ref('G2')}</section>`;
 }
@@ -383,6 +467,15 @@ function familyLive() {
   const data=JIABAO.load();
   return `${heading('宝宝档案', '当前按月龄自动匹配内容与男宝宝参考')}<section class="profile-card"><div class="profile-art logo-frame"><img src="assets/jiabao-logo.jpg" alt="家宝成长计划标识"></div><div><span class="pill">男宝宝</span><h2>${JIABAO.PROFILE.name}</h2><p>${JIABAO.PROFILE.birthDate} 出生</p><strong>${childAge.label}</strong></div></section><div class="settings-grid"><section class="card"><span class="setting-icon">${icon('chart')}</span><h3>${data.measurements.length}</h3><p>条测量记录</p></section><section class="card"><span class="setting-icon">${icon('heart')}</span><h3>${data.records.length}</h3><p>条成长记录</p></section><section class="card"><span class="setting-icon">${icon('check')}</span><h3>${data.checks.length}</h3><p>项清单已完成</p></section></div><section class="card note-card"><h3>数据保存在这里</h3><p>记录保存在当前浏览器的本地存储。清理浏览器数据会删除记录，建议定期导出备份。</p><button class="btn secondary" data-export="true">导出全部数据</button></section>`;
 }
+function familyClean() {
+  const data=JIABAO.load();
+  const m=guide.months[Math.min(childAge.whole,83)];
+  return `${heading('家宝的小档案', '按月龄整理成长知识与可选记录')}
+    <section class="family-hero"><div class="family-photo"><img src="assets/development-family.png" alt="家长陪伴宝宝在地垫上探索"></div><div class="family-copy"><span class="pill">男宝宝</span><h2>${JIABAO.PROFILE.name}</h2><p>${JIABAO.PROFILE.birthDate} 出生 · ${childAge.label}</p><div class="family-tags"><span>${m.label}</span><span>${esc(m.title)}</span></div></div></section>
+    <div class="profile-summary-grid"><section class="card"><span>当前阶段</span><strong>${m.label}</strong><p>${esc(movementFocus(childAge.whole))}</p><button class="text-btn" data-view="development">查看发育知识</button></section><section class="card"><span>接下来</span><strong>${esc(nextVaccineStage(childAge.whole)===undefined?'持续观察':guide.label(nextVaccineStage(childAge.whole)))}</strong><p>${esc(nextVaccineSummary(childAge.whole))}</p><button class="text-btn" data-view="vaccines">查看疫苗计划</button></section><section class="card"><span>本月关注</span><strong>${teethFocus(childAge.whole)}</strong><p>${esc(shortText(m.care,42))}</p><button class="text-btn" data-view="timeline">查看每月指南</button></section></div>
+    <section class="card family-details"><h2>关于家宝</h2><dl><div><dt>昵称</dt><dd>${JIABAO.PROFILE.name}</dd></div><div><dt>出生日期</dt><dd>${JIABAO.PROFILE.birthDate}</dd></div><div><dt>性别</dt><dd>男宝宝</dd></div><div><dt>资料范围</dt><dd>按月龄匹配内容，生长参考仅使用男宝宝数据</dd></div></dl></section>
+    <section class="card optional-tools"><div><h2>可选记录工具</h2><p>主要功能是浏览育儿知识。只有需要连续看生长趋势或保存生活片段时再使用。</p></div><div class="optional-tool-links"><button data-view="growth"><b>${data.measurements.length}</b><span>生长测量</span></button><button data-view="records"><b>${data.records.length}</b><span>生活记录</span></button><button data-view="checklist"><b>${data.checks.length}</b><span>准备事项</span></button></div></section>`;
+}
 
 function render() {
   return renderV2();
@@ -396,9 +489,15 @@ function render() {
 }
 
 function renderV2() {
-  const labels={home:'今天',timeline:'每月重点',checklist:'准备清单',growth:'成长曲线',records:'记录',vaccines:'疫苗计划',tips:'育儿小妙招',sources:'资料来源',family:'宝宝档案'};
-  const views={home:conciseHome,timeline,checklist:checklistLive,growth:growthLive,records:recordsView,vaccines:vaccineView,tips:tipsView,sources:sourceView,family:familyLive,allmonths:fullReview};
-  document.getElementById('app').innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark logo-frame"><img src="assets/jiabao-logo.jpg" alt="家宝成长计划标识"></span>家宝成长计划</a><div class="brand-sub">陪伴每一段成长</div><p class="nav-caption">成长计划</p>${navigation.map(([key,img,label])=>`<button class="nav-item ${currentView===key?'active':''}" data-view="${key}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}<p class="nav-caption">更多</p><button class="nav-item ${currentView==='vaccines'?'active':''}" data-view="vaccines">${icon('vaccine')}疫苗计划</button><button class="nav-item ${currentView==='tips'?'active':''}" data-view="tips">${icon('spoon')}育儿小妙招</button><button class="nav-item ${currentView==='growth'?'active':''}" data-view="growth">${icon('chart')}生长百分位</button><button class="nav-item ${currentView==='sources'?'active':''}" data-view="sources">${icon('book')}资料来源</button><div class="sidebar-bottom"><a href="#family">${JIABAO.PROFILE.name} · 男宝宝</a><a href="#family">${childAge.label}</a></div></aside><div class="main-shell"><header class="topbar"><span class="crumb">家宝成长计划 <span aria-hidden="true">/</span> ${labels[currentView]}</span><div class="top-actions"><span class="pill">${JIABAO.PROFILE.name} · ${childAge.label}</span><button class="avatar" data-view="family" aria-label="打开宝宝档案">家</button></div></header><main class="content">${views[currentView]()}<footer class="bottom-note">家宝成长计划 · ${JIABAO.PROFILE.name}的成长记录<br>记录与清单保存在当前浏览器。健康内容参考所附来源，具体诊疗以医生意见为准。<button class="text-btn" data-view="sources">查看资料来源</button></footer></main></div></div><nav class="mobile-nav" aria-label="主要导航">${navigation.map(([key,img,label])=>`<button data-view="${key}" class="${currentView===key?'active':''}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}</nav><dialog id="detail-dialog" class="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close-btn" aria-label="关闭" id="close-dialog">×</button></div><div id="dialog-body" class="dialog-body"></div></dialog><div id="toast" class="toast" role="status" hidden></div>`;
+  const labels={home:'今天',timeline:'每月重点',checklist:'准备清单',growth:'成长曲线',records:'记录',vaccines:'疫苗计划',tips:'育儿小妙招',feeding:'喂养与辅食',teeth:'牙齿与口腔',development:'动作与发育',sleep:'睡眠与夜醒',health:'健康与生病',safety:'安全与居家',sources:'资料来源',family:'宝宝档案'};
+  const views={home:conciseHome,timeline,checklist:prepGuideView,growth:growthLive,records:recordsView,vaccines:vaccineView,tips:tipsView,feeding:()=>topicPage('feeding'),teeth:()=>topicPage('teeth'),development:()=>topicPage('development'),sleep:()=>topicPage('sleep'),health:()=>topicPage('health'),safety:()=>topicPage('safety'),sources:sourceView,family:familyClean,allmonths:fullReview};
+  document.getElementById('app').innerHTML=`<div class="shell"><aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark logo-frame"><img src="assets/jiabao-logo.jpg" alt="家宝成长计划标识"></span>家宝成长计划</a><div class="brand-sub">陪伴每一段成长</div><p class="nav-caption">成长计划</p>${navigation.map(([key,img,label])=>`<button class="nav-item ${currentView===key?'active':''}" data-view="${key}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}<p class="nav-caption">育儿专题</p><button class="nav-item ${currentView==='vaccines'?'active':''}" data-view="vaccines">${icon('vaccine')}疫苗计划</button><button class="nav-item ${currentView==='feeding'?'active':''}" data-view="feeding">${icon('spoon')}喂养与辅食</button><button class="nav-item ${currentView==='teeth'?'active':''}" data-view="teeth">${icon('tooth')}牙齿与口腔</button><button class="nav-item ${currentView==='development'?'active':''}" data-view="development">${icon('sprout')}动作与发育</button><button class="nav-item ${currentView==='sleep'?'active':''}" data-view="sleep">${icon('moon')}睡眠与夜醒</button><button class="nav-item ${currentView==='health'?'active':''}" data-view="health">${icon('heart')}健康与生病</button><button class="nav-item ${currentView==='safety'?'active':''}" data-view="safety">${icon('home')}安全与居家</button><button class="nav-item ${currentView==='tips'?'active':''}" data-view="tips">${icon('book')}全部小妙招</button><button class="nav-item ${currentView==='growth'?'active':''}" data-view="growth">${icon('chart')}生长百分位</button><button class="nav-item ${currentView==='sources'?'active':''}" data-view="sources">${icon('book')}资料来源</button><div class="sidebar-bottom"><a href="#family">${JIABAO.PROFILE.name} · 男宝宝</a><a href="#family">${childAge.label}</a></div></aside><div class="main-shell"><header class="topbar"><span class="crumb">家宝成长计划 <span aria-hidden="true">/</span> ${labels[currentView]}</span><div class="top-actions"><span class="pill">${JIABAO.PROFILE.name} · ${childAge.label}</span><button class="avatar" data-view="family" aria-label="打开宝宝档案">家</button></div></header><main class="content">${views[currentView]()}<footer class="bottom-note">家宝成长计划 · ${JIABAO.PROFILE.name}的成长记录<br>记录与清单保存在当前浏览器。健康内容参考所附来源，具体诊疗以医生意见为准。<button class="text-btn" data-view="sources">查看资料来源</button></footer></main></div></div><nav class="mobile-nav" aria-label="主要导航">${navigation.map(([key,img,label])=>`<button data-view="${key}" class="${currentView===key?'active':''}" ${currentView===key?'aria-current="page"':''}>${icon(img)}${label}</button>`).join('')}</nav><dialog id="detail-dialog" class="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button class="close-btn" aria-label="关闭" id="close-dialog">×</button></div><div id="dialog-body" class="dialog-body"></div></dialog><div id="toast" class="toast" role="status" hidden></div>`;
+  const seen=new Set();
+  document.querySelectorAll('.sidebar .nav-item').forEach(item=>{
+    const view=item.dataset.view;
+    if(seen.has(view))item.remove();else seen.add(view);
+  });
+  document.querySelector('.sidebar-bottom')?.insertAdjacentHTML('beforebegin',`<p class="nav-caption">可选工具</p><button class="nav-item ${currentView==='checklist'?'active':''}" data-view="checklist">${icon('list')}准备清单</button><button class="nav-item ${currentView==='records'?'active':''}" data-view="records">${icon('heart')}生活记录</button>`);
 }
 
 function openDialog(title, body) {
@@ -432,9 +531,9 @@ function measurementForm() {
   openDialog('添加测量', `<form id="measurement-form"><p class="form-hint">按实际测量日期计算家宝的年龄、WHO z 分数和百分位。</p><label for="measure-date">测量日期</label><input id="measure-date" name="date" type="date" value="${new Date().toISOString().slice(0,10)}" required><div class="form-two"><div><label for="measure-weight">体重（kg）</label><input id="measure-weight" name="weight" type="number" min="1" max="40" step="0.1" inputmode="decimal" required></div><div><label for="measure-height">身长/身高（cm）</label><input id="measure-height" name="height" type="number" min="30" max="150" step="0.1" inputmode="decimal" required></div></div><label for="measure-head">头围（cm，可选）</label><input id="measure-head" name="head" type="number" min="20" max="60" step="0.1" inputmode="decimal"><label for="measure-posture">测量姿势</label><select id="measure-posture" name="posture"><option>卧位身长</option><option>站位身高</option></select><button class="btn full" data-save-measurement="true">保存并计算百分位</button></form>`);
 }
 function recordForm(type='成长') {
-  const prompts={喂养:'例如：奶 180 ml / 午餐吃了粥和肉末',睡眠:'例如：午睡 13:20–14:35',成长:'例如：第一次主动挥手',测量:'请使用测量记录'};
+  const prompts={喂养:'例如：奶 180 ml / 午餐吃了粥和肉末',睡眠:'例如：午睡 13:20–14:35',成长:'例如：第一次主动挥手',牙齿:'例如：下门牙开始露出',健康:'例如：体温与症状',测量:'请使用测量记录'};
   if(type==='测量'){measurementForm();return;}
-  openDialog(`记录${type}`, `<form id="record-form"><label for="record-date">日期</label><input id="record-date" name="date" type="date" value="${new Date().toISOString().slice(0,10)}" required><label for="record-type">类型</label><select id="record-type" name="type"><option>喂养</option><option>睡眠</option><option selected>成长</option></select><label for="record-value">记录内容</label><input id="record-value" name="value" placeholder="${prompts[type]||'写下一件小事'}" required><label for="record-note">备注（可选）</label><textarea id="record-note" name="note" rows="3" placeholder="地点、感受或其他细节"></textarea><button class="btn full" data-save-record="true">保存记录</button></form>`);
+  openDialog(`记录${type}`, `<form id="record-form"><label for="record-date">日期</label><input id="record-date" name="date" type="date" value="${new Date().toISOString().slice(0,10)}" required><label for="record-type">类型</label><select id="record-type" name="type"><option>喂养</option><option>睡眠</option><option>成长</option><option>牙齿</option><option>健康</option></select><label for="record-value">记录内容</label><input id="record-value" name="value" placeholder="${prompts[type]||'写下一件小事'}" required><label for="record-note">备注（可选）</label><textarea id="record-note" name="note" rows="3" placeholder="地点、感受或其他细节"></textarea><button class="btn full" data-save-record="true">保存记录</button></form>`);
   document.getElementById('record-type').value=type;
 }
 function saveMeasurementForm() {
@@ -471,8 +570,20 @@ document.addEventListener('click',event=>{
   if(sectionLink){event.preventDefault();document.getElementById(sectionLink.getAttribute('href').slice(1)).scrollIntoView({block:'start'});return;}
   const target=event.target.closest('button');if(!target)return;
   if(target.id==='close-dialog'){document.getElementById('detail-dialog').close();return;}
+  if(target.dataset.toothOrder!==undefined){
+    const rows=[
+      ['下门牙','约6月龄','常见最早出现，但更早或更晚也常见。'],
+      ['上门牙','约6～8月龄','常在下门牙之后出现，顺序可有个体差异。'],
+      ['侧门牙','约8～10月龄','位于前门牙两侧。'],
+      ['第一乳磨牙','约12月龄','在口腔内侧，需要把牙刷带到后牙区域。'],
+      ['犬牙','约18月龄','位于侧门牙和第一乳磨牙之间。'],
+      ['第二乳磨牙','约24月龄','多数孩子在2～3岁前后完成20颗乳牙。']
+    ][Number(target.dataset.toothOrder)];
+    openDialog(`${rows[0]} · ${rows[1]}`,`<p>${rows[2]}</p><p>记录真实萌出日期即可，不用按月强迫对照。发热、腹泻不能自动归因于长牙；疼痛、牙龈肿胀或牙外伤应看牙医。</p>${ref('H3')}<br>${ref('H2')}<button class="btn full" data-record="牙齿">记录这个牙位</button>`);
+    return;
+  }
   if(target.dataset.view){currentView=target.dataset.view;history.replaceState(null,'','#'+currentView+(currentView==='timeline'?'?month='+selectedStage:''));render();window.scrollTo(0,0);return;}
-  if(target.dataset.tip){const tip=JIABAO_TIPS.find(item=>item.id===target.dataset.tip);if(tip)openDialog(tip.title,`<p class="tip-dialog-summary">${esc(tip.summary)}</p>${tip.details.map(text=>`<p>${esc(text)}</p>`).join('')}<div class="inline-sources">${tip.sources.map(id=>ref(id)).join(' · ')}</div><button class="btn full" data-add-task="${esc(tip.action)}">+ ${esc(tip.action)}</button>`);return;}
+  if(target.dataset.tip){const tip=JIABAO_TIPS.find(item=>item.id===target.dataset.tip);if(tip)openDialog(tip.title,`<p class="tip-dialog-summary">${esc(tip.summary)}</p>${tip.details.map(text=>`<p>${esc(text)}</p>`).join('')}<div class="inline-sources">${tip.sources.map(id=>ref(id)).join(' · ')}</div>`);return;}
   if(target.dataset.tipCategory){tipCategory=target.dataset.tipCategory;render();return;}
   if(target.dataset.addTask){JIABAO.addTask(target.dataset.addTask,target.dataset.taskDue||'');target.closest('dialog')?.close();render();toast('已加入待办');return;}
   if(target.dataset.detail){detail(Number(target.dataset.detail));return;}
@@ -488,6 +599,7 @@ document.addEventListener('click',event=>{
   if(target.dataset.saveRecord){saveRecordForm();return;}
   if(target.dataset.export){exportBackup();return;}
   if(target.dataset.checkGroup){checkGroup=target.dataset.checkGroup;render();return;}
+  if(target.dataset.prepGroup){checkGroup=target.dataset.prepGroup;render();return;}
   if(target.dataset.deleteMeasure){JIABAO.removeRecord(target.dataset.deleteMeasure,'measurement');render();toast('测量记录已删除');return;}
   if(target.dataset.deleteRecord){JIABAO.removeRecord(target.dataset.deleteRecord,'record');render();toast('记录已删除');return;}
 });

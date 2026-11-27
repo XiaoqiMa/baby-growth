@@ -32,7 +32,9 @@
     ['H6','英国 NHS','How to use formula','当前公开页面','已读取：1岁前以婴儿配方奶为主要奶类，奶量按照饥饱与实际摄入调整','https://www.nhs.uk/best-start-in-life/baby/feeding-your-baby/bottle-feeding/how-to-make-up-a-feed/how-to-use-formula/'],
     ['H7','英国 NHS','10 to 12 months – Feeding your baby','当前公开页面','已读取10～12月龄食物质地、用杯及配方奶约400ml/天参考','https://www.nhs.uk/best-start-in-life/baby/weaning/what-to-feed-your-baby/10-to-12-months/'],
     ['H8','美国儿科学会 HealthyChildren','Sleeping Through the Night','当前公开页面','已读取夜醒常见、喂养与睡眠判断；具体个体问题由医生评估','https://www.healthychildren.org/English/ages-stages/baby/sleep/Pages/Sleeping-Through-the-Night.aspx'],
-    ['H9','英国 NHS','When to get urgent medical help for babies and children under 5','当前公开页面','已读取呼吸困难、脱水、精神状态等急症提示','https://www.nhs.uk/baby/health/when-to-get-urgent-medical-help-for-babies-and-children-under-5/']
+    ['H9','英国 NHS','When to get urgent medical help for babies and children under 5','当前公开页面','已读取呼吸困难、脱水、精神状态等急症提示','https://www.nhs.uk/baby/health/when-to-get-urgent-medical-help-for-babies-and-children-under-5/'],
+    ['R1','英国红十字会','First aid for a baby who is choking','当前公开页面','已读取婴儿严重气道梗阻的5次背部拍击与5次胸部冲击循环','https://www.redcross.org.uk/first-aid/learn-first-aid-for-babies-and-children/choking-baby'],
+    ['R2','美国心脏协会 AHA','Pediatric Basic Life Support','现行指南页','已读取儿童严重气道梗阻的背部拍击与腹部冲击循环','https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-basic-life-support']
   ];
 
   // 官方表的整月龄中位数，保留一位小数。24月龄起由身长转站位身高，61月龄起切换WHO2007。

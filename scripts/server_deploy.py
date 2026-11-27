@@ -80,7 +80,9 @@ def main():
                     else:
                         raise RuntimeError("制品包含非普通文件")
             for name in ["index.html", "journal.html", "content-review.html", "model.js", "monthly-guide.js",
-                         "growth.js", "growth-lms.json", "tips.js", "style.css"]:
+                         "growth.js", "growth-lms.json", "tips.js", "style.css",
+                         "assets/jiabao-logo.jpg", "assets/feeding-family.png", "assets/sleep-family.png",
+                         "assets/development-family.png", "assets/tooth-care-family.png"]:
                 if not (site / name).is_file():
                     raise RuntimeError("缺少页面资源：" + name)
             for script in ["model.js", "growth.js", "monthly-guide.js"]:
