@@ -7,6 +7,15 @@
 - ag_machine2 Git bare 仓库：`/home/maxiaoqi.mxq/services/baby-growth/repo.git`
 - ag_machine2 当前发布版本：`/home/maxiaoqi.mxq/services/baby-growth/current`
 - 当前内网入口：`http://11.158.199.30:18920/`
+- ag_machine2 可写 GitHub 工作副本：`/home/maxiaoqi.mxq/github/baby-growth`
+- ag_machine2 同步 bare 仓库：`/home/maxiaoqi.mxq/github/baby-growth.git`
+- 当前可迁移压缩包：`/home/maxiaoqi.mxq/github/baby-growth-683ccb8.tar.gz`
+
+指定的共享目标 `/apsarapangu/disk10/zhiyou/github` 当前属于 `admin:admin`，SSH 账号没有写权限。获得该目录写权限或 ACL 后，可把上面的工作副本整体移入：
+
+```sh
+cp -a /home/maxiaoqi.mxq/github/baby-growth /apsarapangu/disk10/zhiyou/github/
+```
 
 `baby-growth` 已经是独立 Git 仓库，不需要把文件再复制到一个子目录。GitHub Pages 工作流会把 `previews/` 目录作为网站根目录发布。
 
